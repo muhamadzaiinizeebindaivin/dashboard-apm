@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { ConfirmModal } from './ConfirmModal'
 import { useRealtime } from '../lib/realtime'
+import { JalurInsiden, NotisInsidenBaharu, useInsidenTerkini } from './JalurInsiden'
 
 // Banner of the Laman Utama, like the APM Labuan dashboard:
 // - active disasters scroll across ("limpas"), on the public page and once logged in,
@@ -96,6 +97,8 @@ export function AmaranBanner({ awam = false }: { awam?: boolean }) {
   const { profile } = useAuth()
   const bencana = useBencanaAktif()
   const { kecemasan, muatSemula, buang } = useKecemasanParas(!awam)
+  // Laporan Insiden of the last 12 hours (coloured by age), public too
+  const insiden = useInsidenTerkini()
   const bolehBukaParas = profile?.role === 'pkop' // Senarai PARAS is PKOP only
   const [menghentikan, setMenghentikan] = useState(false)
   const [dipilih, setDipilih] = useState<Kecemasan | null>(null)
@@ -137,7 +140,7 @@ export function AmaranBanner({ awam = false }: { awam?: boolean }) {
     muatSemula()
   }
 
-  const ada = adaBencana || kecemasan.length > 0
+  const ada = adaBencana || kecemasan.length > 0 || insiden.senarai.length > 0 || !!insiden.baharu
 
   // Longer text scrolls for longer, so the speed stays readable
   const panjang = bencana.reduce((n, b) => n + b.nama.length + 40, 0)
@@ -190,6 +193,8 @@ export function AmaranBanner({ awam = false }: { awam?: boolean }) {
             className="overflow-hidden text-left"
           >
             <div className="mb-4 mt-2 overflow-hidden rounded-2xl border border-white/60 bg-white/50 shadow-lg backdrop-blur-md">
+              {/* A new insiden just arrived: short notice on top */}
+              <NotisInsidenBaharu insiden={insiden.baharu} onTutup={insiden.tutupBaharu} />
               {/* One blinking row per emergency, each with its own "Hentikan" button */}
               {kecemasan.map((k) => {
                 const teks = [k.negeri, namaPetugas(k), isi(k.no_tel), minitLalu(k.created_at)]
@@ -241,6 +246,10 @@ export function AmaranBanner({ awam = false }: { awam?: boolean }) {
                     </div>
                   </div>
                 </div>
+              )}
+
+              {insiden.senarai.length > 0 && (
+                <JalurInsiden senarai={insiden.senarai} kini={insiden.kini} baruId={insiden.baharu?.id} />
               )}
             </div>
           </motion.div>

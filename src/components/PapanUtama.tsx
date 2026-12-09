@@ -33,25 +33,9 @@ const masaLalu = (iso: string) => {
 const kad = 'rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_10px_40px_rgba(11,42,92,0.08)] backdrop-blur-md'
 
 // ---------------------------------------------------------------------------
-// Floating figure, as a round glass bubble over the map
+// Key figure (Bencana aktif, Mangsa…), shown as a card above the map
 // ---------------------------------------------------------------------------
-type GelembungProps = { ikon: LucideIcon; nilai: string; label: string; warna: string; className?: string }
-
-function Gelembung({ ikon: Ikon, nilai, label, warna, className = '' }: GelembungProps) {
-  return (
-    <div
-      className={`flex h-28 w-28 shrink-0 flex-col items-center justify-center rounded-full bg-white/80 text-center shadow-[0_10px_30px_rgba(11,42,92,0.18)] ring-1 ring-white backdrop-blur-md ${className}`}
-    >
-      <span className="flex h-7 w-7 items-center justify-center rounded-full" style={{ background: `${warna}1a` }}>
-        <Ikon size={15} style={{ color: warna }} />
-      </span>
-      <p className="mt-1 text-2xl font-bold leading-none tabular-nums" style={{ color: NAVY }}>
-        {nilai}
-      </p>
-      <p className="mt-1 px-2 text-[10px] font-semibold uppercase leading-tight tracking-wide text-neutral-500">{label}</p>
-    </div>
-  )
-}
+type GelembungProps = { ikon: LucideIcon; nilai: string; label: string; warna: string }
 
 // ---------------------------------------------------------------------------
 // Card 1: victims over time
@@ -281,7 +265,27 @@ export function PapanUtama() {
 
   return (
     <div className="space-y-4">
-      {/* Map with floating figures */}
+      {/* Key figures, above the map (never over it: they hid the disaster points' info boxes) */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {gelembung.map((g) => {
+          const Ikon = g.ikon
+          return (
+            <div key={g.label} className={`${kad} flex items-center gap-3 !p-4`}>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style={{ background: `${g.warna}1a` }}>
+                <Ikon size={17} style={{ color: g.warna }} />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xl font-bold leading-none tabular-nums" style={{ color: NAVY }}>
+                  {g.nilai}
+                </p>
+                <p className="mt-1 truncate text-[10px] font-semibold uppercase tracking-wide text-neutral-500">{g.label}</p>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Map */}
       {/* `isolate` keeps Leaflet's z-indexes inside this box, so the mobile menu and modals stay above the map */}
       <div className="relative isolate h-[420px] overflow-hidden rounded-3xl border border-white/70 shadow-[0_20px_60px_rgba(11,42,92,0.15)] sm:h-[480px] lg:h-[560px]">
         <PetaBencana
@@ -307,12 +311,7 @@ export function PapanUtama() {
           {loading && <Activity size={13} className="animate-pulse text-neutral-400" />}
         </div>
 
-        {/* Floating bubbles: large screens; smaller screens get a row under the map */}
-        <div className="pointer-events-none absolute inset-x-0 top-16 z-[600] hidden justify-center gap-4 xl:flex">
-          {gelembung.map((g, i) => (
-            <Gelembung key={g.label} {...g} className={i % 2 === 1 ? 'translate-y-6' : ''} />
-          ))}
-        </div>
+
 
         {/* Legend */}
         <div className="pointer-events-none absolute bottom-4 left-4 z-[600] max-w-[60%] rounded-2xl bg-white/85 px-3 py-2.5 text-[11px] shadow-md backdrop-blur-md">
@@ -340,25 +339,7 @@ export function PapanUtama() {
         </div>
       </div>
 
-      {/* Figures under the map on smaller screens */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:hidden">
-        {gelembung.map((g) => {
-          const Ikon = g.ikon
-          return (
-            <div key={g.label} className={`${kad} flex items-center gap-3 !p-4`}>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style={{ background: `${g.warna}1a` }}>
-                <Ikon size={17} style={{ color: g.warna }} />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xl font-bold leading-none tabular-nums" style={{ color: NAVY }}>
-                  {g.nilai}
-                </p>
-                <p className="mt-1 truncate text-[10px] font-semibold uppercase tracking-wide text-neutral-500">{g.label}</p>
-              </div>
-            </div>
-          )
-        })}
-      </div>
+
 
       {/* Cards */}
       <div className="grid gap-4 lg:grid-cols-2">
