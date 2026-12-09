@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
-import { AlertTriangle, Users, Tent, Home, MapPin, Activity, FileText, Inbox } from 'lucide-react'
+import { AlertTriangle, Users, Tent, Home, MapPin, Activity, FileText, Inbox, ChevronRight } from 'lucide-react'
+import { useAuth } from '../hooks/useAuth'
 import { PetaBencana } from './PetaBencana'
 import type { PpsPeta } from './PetaBencana'
 import { dataTerkiniTitik, ikonKategori, warnaSelamat } from '../lib/titikBencana'
@@ -35,7 +37,43 @@ const kad = 'rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_10px_4
 // ---------------------------------------------------------------------------
 // Key figure (Bencana aktif, Mangsa…), shown as a card above the map
 // ---------------------------------------------------------------------------
-type GelembungProps = { ikon: LucideIcon; nilai: string; label: string; warna: string }
+// `ke`: page opened by a click (staff only: those pages need a login)
+type GelembungProps = { ikon: LucideIcon; nilai: string; label: string; warna: string; ke: string }
+
+function KadAngka({ ikon: Ikon, nilai, label, warna, ke, boleh }: GelembungProps & { boleh: boolean }) {
+  const isi = (
+    <>
+      <span
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full sm:h-9 sm:w-9"
+        style={{ background: `${warna}1a` }}
+      >
+        <Ikon size={15} style={{ color: warna }} />
+      </span>
+      <div className="min-w-0 sm:flex-1">
+        <p className="text-base font-bold leading-none tabular-nums sm:text-xl" style={{ color: NAVY }}>
+          {nilai}
+        </p>
+        <p className="mt-1 text-[9px] font-semibold uppercase leading-tight tracking-wide text-neutral-500 sm:truncate sm:text-[10px]">
+          {label}
+        </p>
+      </div>
+      {boleh && <ChevronRight size={15} className="hidden shrink-0 text-neutral-300 sm:block" />}
+    </>
+  )
+  // Phones: icon, number and label stacked, so all 5 fit on one row
+  const gaya = `${kad} flex flex-col items-center gap-1.5 !px-1.5 !py-3 text-center sm:flex-row sm:gap-3 sm:!p-4 sm:text-left`
+  return boleh ? (
+    <Link
+      to={ke}
+      title={`Buka ${label}`}
+      className={`${gaya} transition-all hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-[0_14px_40px_rgba(11,42,92,0.14)]`}
+    >
+      {isi}
+    </Link>
+  ) : (
+    <div className={gaya}>{isi}</div>
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Card 1: victims over time
@@ -232,6 +270,7 @@ function KadLaporanTerkini() {
 // ---------------------------------------------------------------------------
 export function PapanUtama() {
   const { kategori, titik, pps, jalan, ringkasan, bencana, loading } = usePetaAwam()
+  const { session, profile } = useAuth()
 
 
   const petaKategori = Object.fromEntries(kategori.map((k) => [k.key, k]))
@@ -252,12 +291,14 @@ export function PapanUtama() {
   // KL, Putrajaya and Labuan count as one state
   const negeri = new Set(bencana.flatMap((b) => b.negeri.map(kumpulanNegeri)))
 
+  // Clickable only once logged in (the public page keeps plain figures)
+  const bolehBuka = !!session && !!profile?.role
   const gelembung: GelembungProps[] = [
-    { ikon: AlertTriangle, nilai: nombor(bencana.length), label: 'Bencana aktif', warna: OREN },
-    { ikon: Users, nilai: nombor(mangsa), label: 'Mangsa', warna: BIRU },
-    { ikon: Tent, nilai: nombor(ppsDibuka), label: 'PPS dibuka', warna: BIRU },
-    { ikon: Home, nilai: nombor(keluarga), label: 'Keluarga', warna: OREN },
-    { ikon: MapPin, nilai: nombor(negeri.size), label: 'Negeri terjejas', warna: BIRU },
+    { ikon: AlertTriangle, nilai: nombor(bencana.length), label: 'Bencana aktif', warna: OREN, ke: '/sekretariat/bencana' },
+    { ikon: Users, nilai: nombor(mangsa), label: 'Mangsa', warna: BIRU, ke: '/sekretariat/pps' },
+    { ikon: Tent, nilai: nombor(ppsDibuka), label: 'PPS dibuka', warna: BIRU, ke: '/sekretariat/pps' },
+    { ikon: Home, nilai: nombor(keluarga), label: 'Keluarga', warna: OREN, ke: '/sekretariat/pps' },
+    { ikon: MapPin, nilai: nombor(negeri.size), label: 'Negeri terjejas', warna: BIRU, ke: '/bencana' },
   ]
 
   // Legend: only the categories present on the map
@@ -265,24 +306,12 @@ export function PapanUtama() {
 
   return (
     <div className="space-y-4">
-      {/* Key figures, above the map (never over it: they hid the disaster points' info boxes) */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {gelembung.map((g) => {
-          const Ikon = g.ikon
-          return (
-            <div key={g.label} className={`${kad} flex items-center gap-3 !p-4`}>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style={{ background: `${g.warna}1a` }}>
-                <Ikon size={17} style={{ color: g.warna }} />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xl font-bold leading-none tabular-nums" style={{ color: NAVY }}>
-                  {g.nilai}
-                </p>
-                <p className="mt-1 truncate text-[10px] font-semibold uppercase tracking-wide text-neutral-500">{g.label}</p>
-              </div>
-            </div>
-          )
-        })}
+      {/* Key figures, one row above the map (never over it: they hid the disaster points' info boxes).
+          Logged-in staff can click them to open the matching page. */}
+      <div className="grid grid-cols-5 gap-2 sm:gap-3">
+        {gelembung.map((g) => (
+          <KadAngka key={g.label} {...g} boleh={bolehBuka} />
+        ))}
       </div>
 
       {/* Map */}
@@ -311,8 +340,6 @@ export function PapanUtama() {
           {loading && <Activity size={13} className="animate-pulse text-neutral-400" />}
         </div>
 
-
-
         {/* Legend */}
         <div className="pointer-events-none absolute bottom-4 left-4 z-[600] max-w-[60%] rounded-2xl bg-white/85 px-3 py-2.5 text-[11px] shadow-md backdrop-blur-md">
           <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-neutral-600">
@@ -338,8 +365,6 @@ export function PapanUtama() {
           </div>
         </div>
       </div>
-
-
 
       {/* Cards */}
       <div className="grid gap-4 lg:grid-cols-2">
