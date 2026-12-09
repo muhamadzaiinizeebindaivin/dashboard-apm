@@ -61,7 +61,7 @@ function KadAngka({ ikon: Ikon, nilai, label, warna, ke, boleh }: GelembungProps
     </>
   )
   // Phones: icon, number and label stacked, so all 5 fit on one row
-  const gaya = `${kad} flex flex-col items-center gap-1.5 !px-1.5 !py-3 text-center sm:flex-row sm:gap-3 sm:!p-4 sm:text-left`
+  const gaya = `${kad} flex flex-col items-center gap-1.5 !px-1.5 !py-3 text-center sm:flex-row sm:gap-3 sm:!p-4 sm:text-left lg:!py-3`
   return boleh ? (
     <Link
       to={ke}
@@ -316,7 +316,8 @@ export function PapanUtama() {
 
       {/* Map */}
       {/* `isolate` keeps Leaflet's z-indexes inside this box, so the mobile menu and modals stay above the map */}
-      <div className="relative isolate h-[420px] overflow-hidden rounded-3xl border border-white/70 shadow-[0_20px_60px_rgba(11,42,92,0.15)] sm:h-[480px] lg:h-[560px]">
+      {/* Large screens: the map fills the rest of the screen (banner, header and figures stay visible above it) */}
+      <div className="relative isolate h-[420px] overflow-hidden rounded-3xl border border-white/70 shadow-[0_20px_60px_rgba(11,42,92,0.15)] sm:h-[480px] lg:h-[max(420px,calc(100dvh-24rem))]">
         <PetaBencana
           titik={titik}
           terkini={terkini}

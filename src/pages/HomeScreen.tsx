@@ -32,28 +32,31 @@ function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
 function KandunganAwam() {
   return (
     <>
-      <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-emerald-50 to-sky-50 shadow-inner">
-        <img src={apmLogo} alt="Logo APM" className="h-16 w-16 object-contain" />
+      {/* Large screens (video wall): logo beside the title, so the map fits on one screen */}
+      <div className="flex flex-col items-center gap-2 lg:flex-row lg:justify-center lg:gap-4">
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-50 to-sky-50 shadow-inner">
+          <img src={apmLogo} alt="Logo APM" className="h-11 w-11 object-contain" />
+        </div>
+        <div className="lg:text-left">
+          <div className="flex items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-700 lg:justify-start">
+            <ShieldCheck size={14} />
+            Sistem Rasmi APM
+          </div>
+          <h1 className="mt-1 text-2xl font-semibold text-neutral-900 sm:text-3xl">
+            Pusat Kawalan Operasi Pusat
+          </h1>
+          <p className="mt-1 text-sm font-medium text-neutral-600 sm:text-base">
+            Bahagian Pengurusan Bencana Operasi
+          </p>
+        </div>
       </div>
-
-      <div className="mx-auto mt-5 flex items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-700">
-        <ShieldCheck size={14} />
-        Sistem Rasmi APM
-      </div>
-
-      <h1 className="mt-2 text-2xl font-semibold text-neutral-900 sm:text-3xl">
-        Pusat Kawalan Operasi Pusat
-      </h1>
-      <p className="mt-1 text-sm font-medium text-neutral-600 sm:text-base">
-        Bahagian Pengurusan Bencana Operasi
-      </p>
-      <p className="mx-auto mt-2 max-w-sm text-sm text-neutral-500">
+      <p className="mx-auto mt-2 max-w-sm text-sm text-neutral-500 lg:hidden">
         Sistem pengurusan operasi bencana — NGO, Bencana, Sekretariat dan Logistik dalam
         satu portal.
       </p>
 
       {/* Situation at a glance: map (display only) + figures */}
-      <div className="mt-8 text-left">
+      <div className="mt-5 text-left">
         <PapanUtama />
       </div>
 
@@ -79,10 +82,10 @@ function KandunganLogMasuk() {
       <AmaranBanner />
       <PerluTindakanBencana />
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/60 bg-white/40 px-5 py-4 shadow-lg backdrop-blur-md">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/60 bg-white/40 px-5 py-3 shadow-lg backdrop-blur-md lg:py-2.5">
         <div>
-          <p className="text-sm text-neutral-500">{salam},</p>
-          <h1 className="text-xl font-semibold text-neutral-900">
+          <p className="text-xs text-neutral-500 sm:text-sm">{salam},</p>
+          <h1 className="text-lg font-semibold text-neutral-900 sm:text-xl">
             {profile?.full_name || 'Pengguna'}
           </h1>
         </div>
@@ -115,7 +118,7 @@ function KandunganLogMasuk() {
       </div>
 
       {/* Situation at a glance: map (display only, editing stays in the Bencana tab) + figures */}
-      <div className="mt-6">
+      <div className="mt-4">
         <PapanUtama />
       </div>
 
@@ -188,7 +191,7 @@ export function HomeScreen() {
           <AmaranBanner awam />
         </div>
 
-        <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 text-center">
+        <main className="mx-auto max-w-6xl px-4 pb-16 pt-4 text-center">
           <KandunganAwam />
         </main>
       </div>
