@@ -134,7 +134,12 @@ function KadInsiden({ i, kini, baru }: { i: InsidenTerkini; kini: number; baru: 
   const w = warnaUmur(umur)
   // Two short lines, so the banner stays low on the video wall
   return (
-    <span className={`mr-3 flex w-72 shrink-0 flex-col gap-0.5 rounded-xl border px-3 py-1.5 ${w.kad} ${baru ? 'ring-2 ring-red-400' : ''}`}>
+    <span
+      className={`mr-3 flex w-72 shrink-0 flex-col gap-0.5 rounded-xl border px-3 py-1.5 ${w.kad} ${
+        // Red (under 2 h): blinks softly while it scrolls, with a red outline
+        umur < HAD_MERAH ? 'insiden-kelip ring-1 ring-red-400' : ''
+      } ${baru ? 'ring-2 ring-red-400' : ''}`}
+    >
       <span className="flex min-w-0 items-center gap-2">
         <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-white ${w.label}`}>INSIDEN</span>
         <span className="truncate text-sm font-semibold text-neutral-900">{i.ringkasan}</span>
