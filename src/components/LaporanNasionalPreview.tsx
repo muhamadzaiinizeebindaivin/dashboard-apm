@@ -1,6 +1,7 @@
 import { Fragment } from 'react'
 import type { ReactNode } from 'react'
 import { susunJenis, warnaJenis } from '../lib/jenisBencana'
+import { skalaPaksi } from '../lib/skalaPaksi'
 import type { ItemLaporanNasional, KorbanNegeri, PpsDitutup } from '../lib/laporanNasional'
 import type { TitikGraf } from '../lib/laporanNasionalGraf'
 import petaMalaysia from '../assets/peta-malaysia.png'
@@ -14,9 +15,7 @@ function kiraPps(pps: string | null) {
   return pps ? pps.split('\n').filter((s) => s.trim()).length : 0
 }
 
-function bulatAtas(n: number, langkah: number) {
-  return Math.max(langkah, Math.ceil(n / langkah) * langkah)
-}
+
 
 type SeriBar = { label: string; warna: string; nilai: number[] }
 type SeriGaris = { label: string; warna: string; nilai: number[] }
@@ -42,9 +41,9 @@ function CartaGabungan({
   const ph = h - py - 45
 
   const maxBar = Math.max(1, ...bar1.nilai, ...bar2.nilai)
-  const skalaKiri = bulatAtas(maxBar, maxBar > 100 ? 100 : 10)
+  const skalaKiri = skalaPaksi(maxBar)
   const maxGaris = Math.max(1, ...garis.flatMap((g) => g.nilai))
-  const skalaKanan = bulatAtas(maxGaris, 1)
+  const skalaKanan = skalaPaksi(maxGaris)
 
   const n = Math.max(1, kategori.length)
   const langkahX = pw / n

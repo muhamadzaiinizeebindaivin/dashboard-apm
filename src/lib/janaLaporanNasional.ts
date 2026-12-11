@@ -2,6 +2,7 @@ import apmLogo from '../assets/apm-logo.png'
 import petaMalaysia from '../assets/peta-malaysia.png'
 import { BARIS_KOTAK, kotakPetaLaporan } from './kotakPetaLaporan'
 import { ambilJenisBencana, susunJenis, warnaJenisRgb } from './jenisBencana'
+import { skalaPaksi } from './skalaPaksi'
 import type { ItemLaporanNasional, KorbanNegeri, PpsDitutup } from './laporanNasional'
 import { ambilDataGraf } from './laporanNasionalGraf'
 import type { TapisGraf, TitikGraf } from './laporanNasionalGraf'
@@ -132,9 +133,7 @@ function lukisIkon(doc: jsPDF, jenis: string, cx: number, cy: number, r: number)
   }
 }
 
-function bulatAtas(n: number, langkah: number): number {
-  return Math.max(langkah, Math.ceil(n / langkah) * langkah)
-}
+
 
 type SeriBar = { label: string; warna: [number, number, number]; nilai: number[] }
 type SeriGaris = { label: string; warna: [number, number, number]; nilai: number[] }
@@ -168,9 +167,9 @@ function lukisCarta(
   const ph = h - 16 - 16 // top labels + bottom category labels/legend
 
   const maxBar = Math.max(1, ...bar1.nilai, ...bar2.nilai)
-  const skalaKiri = bulatAtas(maxBar, maxBar > 100 ? 100 : 10)
+  const skalaKiri = skalaPaksi(maxBar)
   const maxGaris = Math.max(1, ...garis.flatMap((g) => g.nilai))
-  const skalaKanan = bulatAtas(maxGaris, 1)
+  const skalaKanan = skalaPaksi(maxGaris)
 
   // gridlines + axis numbers (4 bands)
   doc.setDrawColor(225, 225, 225)
