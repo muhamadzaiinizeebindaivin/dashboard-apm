@@ -532,6 +532,17 @@ export async function bangunLaporanNasionalDoc(
     }
   }
 
+  // No active disaster: the table says so instead of staying empty
+  if (badan.length === 0) {
+    badan.push([
+      {
+        content: 'TIADA BENCANA AKTIF',
+        colSpan: 6,
+        styles: { halign: 'center', textColor: '#6b7280', fontStyle: 'bold', minCellHeight: 12 },
+      },
+    ])
+  }
+
   doc.addPage()
   doc.setFillColor(11, 42, 92)
   doc.rect(0, 0, lebar, 18, 'F')

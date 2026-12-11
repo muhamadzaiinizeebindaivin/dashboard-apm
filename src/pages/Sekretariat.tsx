@@ -214,9 +214,7 @@ export function Sekretariat() {
 
   // Skeleton while the national report (PKOP only) or the Excel status is still loading
   const tunjukRangka =
-    onLanding &&
-    !tiadaBencana &&
-    (previewData ? !statusExcelSedia : !profile || (!!profile.role && menjanaLaporan))
+    onLanding && (previewData ? !statusExcelSedia : !profile || (!!profile.role && menjanaLaporan))
 
   const excelBaharu =
     !muatTurunTerakhir ||
@@ -248,12 +246,8 @@ export function Sekretariat() {
         ambilPpsDitutup24Jam(),
         ambilKorbanSemasa(),
       ])
-      if (items.length === 0) {
-        setPreviewData(null)
-        setTiadaBencana(true)
-        return
-      }
-      setTiadaBencana(false)
+      // No active disaster: the report still opens (all zero), so a PDF can be sent to stakeholders
+      setTiadaBencana(items.length === 0)
       setPreviewData({ items, ditutup, korban, masaJana: new Date() })
       setTapisNegeri('')
       setTapisJenis('')
@@ -522,7 +516,14 @@ export function Sekretariat() {
       {onLanding && previewData && statusExcelSedia && (
         <DashboardCard className="mt-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 pb-4">
-            <h2 className="text-base font-semibold text-neutral-900">Laporan Bencana Nasional</h2>
+            <div>
+              <h2 className="text-base font-semibold text-neutral-900">Laporan Bencana Nasional</h2>
+              {tiadaBencana && (
+                <p className="text-xs text-neutral-500">
+                  Tiada bencana aktif buat masa ini. Laporan masih boleh dimuat turun untuk rujukan pemegang taruh.
+                </p>
+              )}
+            </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={muatTurunLaporan}
@@ -534,9 +535,9 @@ export function Sekretariat() {
               </button>
               <button
                 onClick={janaExcel}
-                disabled={menjanaExcel || tapisStatus === 'tamat'}
+                disabled={menjanaExcel || tapisStatus === 'tamat' || tiadaBencana}
                 title={
-                  tapisStatus === 'tamat'
+                  tapisStatus === 'tamat' || tiadaBencana
                     ? 'Excel NDCC hanya untuk bencana aktif'
                     : (excelBaharu
                         ? 'Ada laporan baharu sejak muat turun terakhir. '

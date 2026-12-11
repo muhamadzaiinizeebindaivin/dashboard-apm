@@ -502,6 +502,13 @@ export function LaporanNasionalPreview({
             </tr>
           </thead>
           <tbody>
+            {jenisSet.length === 0 && (
+              <tr>
+                <td colSpan={6} className="px-3 py-6 text-center text-sm font-semibold text-neutral-400">
+                  TIADA BENCANA AKTIF
+                </td>
+              </tr>
+            )}
             {jenisSet.map((jenis) => {
               const dalamJenis = items.filter((i) => i.jenisBencana === jenis)
               const zonSet = [...new Set(dalamJenis.map((i) => i.zon ?? '—'))]

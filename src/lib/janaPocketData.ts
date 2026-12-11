@@ -95,7 +95,8 @@ function lukisHeader(k: Konteks) {
   doc.text(`Setakat ${k.setakat}`, W - M, 13 + baris.length * 4.2 + 1, { align: 'right' })
 }
 
-function lukisFooter(doc: jsPDF, oleh: string, setakat: string) {
+// `_oleh` (who generated it) is no longer printed; kept so the callers stay unchanged
+function lukisFooter(doc: jsPDF, _oleh: string, setakat: string) {
   const n = doc.getNumberOfPages()
   for (let i = 1; i <= n; i++) {
     doc.setPage(i)
@@ -108,7 +109,8 @@ function lukisFooter(doc: jsPDF, oleh: string, setakat: string) {
     doc.setFontSize(7)
     doc.text('SENTIASA SIAP · PANTAS · BERINTEGRITI', M, H - 4)
     doc.setFont('helvetica', 'normal')
-    doc.text(`Dijana oleh ${oleh} · ${setakat}`, W / 2, H - 4, { align: 'center' })
+    // No name in the footer (it overlapped the motto): just when the PDF was made
+    doc.text(`Dijana ${setakat}`, W / 2, H - 4, { align: 'center' })
     doc.text(`${i} / ${n}`, W - M, H - 4, { align: 'right' })
   }
 }
