@@ -4,7 +4,8 @@ import type { LucideIcon } from 'lucide-react'
 import { AlertTriangle, Users, Tent, Home, MapPin, Activity, FileText, Inbox, ChevronRight } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { PetaBencana } from './PetaBencana'
-import type { PpsPeta } from './PetaBencana'
+import type { Lapisan, PpsPeta } from './PetaBencana'
+import { PanelInsidenTerkini } from './PanelInsidenTerkini'
 import { dataTerkiniTitik, ikonKategori, warnaSelamat } from '../lib/titikBencana'
 import { useLaporanTerkini, usePetaAwam, useTrendMangsa } from '../lib/petaAwam'
 import type { PpsAwam, TitikTrend } from '../lib/petaAwam'
@@ -271,7 +272,8 @@ function KadLaporanTerkini() {
 export function PapanUtama() {
   const { kategori, titik, pps, jalan, ringkasan, bencana, loading } = usePetaAwam()
   const { session, profile } = useAuth()
-
+  // PPS dots only when switched on: hundreds of dots would bury the disaster points
+  const [lapisan, setLapisan] = useState<Lapisan>({ titik: true, pps: false, paras: false, jalan: true })
 
   const petaKategori = Object.fromEntries(kategori.map((k) => [k.key, k]))
   const terkini = Object.fromEntries(
@@ -282,7 +284,7 @@ export function PapanUtama() {
   )
   const ppsPeta = pps.filter((p): p is PpsAwam & { latitude: number; longitude: number } => p.latitude != null && p.longitude != null) as PpsPeta[]
 
-  // Figures of the bubbles (same rules as the banner and the Laporan Nasional)
+  // Figures of the cards (same rules as the banner and the Laporan Nasional)
   const mangsa = bencana.reduce((n, b) => n + b.mangsa, 0)
   const ppsDibuka = bencana.reduce((n, b) => n + b.pps_dibuka, 0)
   const keluarga =
@@ -301,69 +303,104 @@ export function PapanUtama() {
     { ikon: MapPin, nilai: nombor(negeri.size), label: 'Negeri terjejas', warna: BIRU, ke: '/bencana' },
   ]
 
-  // Legend: only the categories present on the map
-  const kategoriAda = kategori.filter((k) => titik.some((t) => t.kategori === k.key))
+  // Layer buttons on the map (same idea as the Bencana tab)
+  const chipLapisan: { kunci: keyof Lapisan; label: string; bil: number; warna: string }[] = [
+    { kunci: 'titik', label: 'Titik Bencana', bil: titik.length, warna: 'bg-red-500' },
+    { kunci: 'pps', label: 'PPS', bil: ppsPeta.length, warna: 'bg-emerald-600' },
+    ...(jalan.length > 0
+      ? [{ kunci: 'jalan' as const, label: 'Jalan Ditutup', bil: jalan.length, warna: 'bg-orange-600' }]
+      : []),
+  ]
+
+  // Legend: only what is switched on, and only the categories present on the map
+  const kategoriAda = lapisan.titik ? kategori.filter((k) => titik.some((t) => t.kategori === k.key)) : []
 
   return (
     <div className="space-y-4">
-      {/* Key figures, one row above the map (never over it: they hid the disaster points' info boxes).
-          Logged-in staff can click them to open the matching page. */}
-      <div className="grid grid-cols-5 gap-2 sm:gap-3">
-        {gelembung.map((g) => (
-          <KadAngka key={g.label} {...g} boleh={bolehBuka} />
-        ))}
-      </div>
-
-      {/* Map */}
-      {/* `isolate` keeps Leaflet's z-indexes inside this box, so the mobile menu and modals stay above the map */}
-      {/* Large screens: the map fills the rest of the screen (banner, header and figures stay visible above it) */}
-      <div className="relative isolate h-[420px] overflow-hidden rounded-3xl border border-white/70 shadow-[0_20px_60px_rgba(11,42,92,0.15)] sm:h-[480px] lg:h-[max(420px,calc(100dvh-24rem))]">
-        <PetaBencana
-          titik={titik}
-          terkini={terkini}
-          kategori={petaKategori}
-          pps={ppsPeta}
-          paras={[]}
-          jalan={jalan}
-          lapisan={{ titik: true, pps: true, paras: false, jalan: true }}
-          negeriFokus=""
-          zoomRoda={false}
-        />
-
-        <div className="pointer-events-none absolute left-4 top-4 z-[600] flex items-center gap-2 rounded-full bg-white/85 px-3 py-1.5 shadow-md backdrop-blur-md">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-60" style={{ background: OREN }} />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full" style={{ background: OREN }} />
-          </span>
-          <span className="text-xs font-semibold" style={{ color: NAVY }}>
-            Peta Bencana · Masa nyata
-          </span>
-          {loading && <Activity size={13} className="animate-pulse text-neutral-400" />}
+      {/* Large screens: insiden (left) | map (centre) | figures (right). Phones: figures, map, insiden. */}
+      <div className="grid gap-4 lg:h-[max(480px,calc(100dvh-17rem))] lg:grid-cols-[16rem_minmax(0,1fr)_13.5rem] xl:grid-cols-[20rem_minmax(0,1fr)_15rem]">
+        <div className="order-3 min-h-0 lg:order-1">
+          <PanelInsidenTerkini />
         </div>
 
-        {/* Legend */}
-        <div className="pointer-events-none absolute bottom-4 left-4 z-[600] max-w-[60%] rounded-2xl bg-white/85 px-3 py-2.5 text-[11px] shadow-md backdrop-blur-md">
-          <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-neutral-600">
-            {kategoriAda.map((k) => {
-              const Ikon = ikonKategori(k.ikon)
-              return (
-                <span key={k.key} className="flex items-center gap-1">
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full" style={{ background: warnaSelamat(k.warna) }}>
-                    <Ikon size={9} color="#fff" />
-                  </span>
-                  {k.label}
-                </span>
-              )
-            })}
-            <span className="flex items-center gap-1">
-              <span className="h-3 w-3 rounded-full border-2 border-white shadow" style={{ background: '#16a34a' }} /> PPS
+        {/* `isolate` keeps Leaflet's z-indexes inside this box, so the mobile menu and modals stay above the map */}
+        <div className="relative isolate order-2 h-[420px] min-h-0 overflow-hidden rounded-3xl border border-white/70 shadow-[0_20px_60px_rgba(11,42,92,0.15)] sm:h-[480px] lg:h-full">
+          <PetaBencana
+            titik={titik}
+            terkini={terkini}
+            kategori={petaKategori}
+            pps={ppsPeta}
+            paras={[]}
+            jalan={jalan}
+            lapisan={lapisan}
+            negeriFokus=""
+            zoomRoda={false}
+          />
+
+          <div className="pointer-events-none absolute left-4 top-4 z-[600] flex items-center gap-2 rounded-full bg-white/85 px-3 py-1.5 shadow-md backdrop-blur-md">
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-60" style={{ background: OREN }} />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full" style={{ background: OREN }} />
             </span>
-            {jalan.length > 0 && (
-              <span className="flex items-center gap-1">
-                <span className="h-3 w-3 rounded-[3px] border-2 border-white bg-orange-600 shadow" /> Jalan ditutup
-              </span>
-            )}
+            <span className="text-xs font-semibold" style={{ color: NAVY }}>
+              Peta Bencana · Masa nyata
+            </span>
+            {loading && <Activity size={13} className="animate-pulse text-neutral-400" />}
           </div>
+
+          {/* Layers: click to show / hide */}
+          <div className="absolute right-4 top-4 z-[600] flex max-w-[55%] flex-wrap justify-end gap-1.5">
+            {chipLapisan.map((c) => (
+              <button
+                key={c.kunci}
+                type="button"
+                onClick={() => setLapisan((l) => ({ ...l, [c.kunci]: !l[c.kunci] }))}
+                aria-pressed={lapisan[c.kunci]}
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold shadow-md backdrop-blur-md transition-colors ${
+                  lapisan[c.kunci] ? 'bg-white/95 text-neutral-800' : 'bg-white/60 text-neutral-400'
+                }`}
+              >
+                <span className={`h-2.5 w-2.5 rounded-full ${lapisan[c.kunci] ? c.warna : 'bg-neutral-300'}`} />
+                {c.label}
+                <span className="tabular-nums text-neutral-500">{c.bil}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Legend */}
+          <div className="pointer-events-none absolute bottom-4 left-4 z-[600] max-w-[60%] rounded-2xl bg-white/85 px-3 py-2.5 text-[11px] shadow-md backdrop-blur-md">
+            <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-neutral-600">
+              {kategoriAda.map((k) => {
+                const Ikon = ikonKategori(k.ikon)
+                return (
+                  <span key={k.key} className="flex items-center gap-1">
+                    <span className="flex h-4 w-4 items-center justify-center rounded-full" style={{ background: warnaSelamat(k.warna) }}>
+                      <Ikon size={9} color="#fff" />
+                    </span>
+                    {k.label}
+                  </span>
+                )
+              })}
+              {lapisan.pps && (
+                <span className="flex items-center gap-1">
+                  <span className="h-3 w-3 rounded-full border-2 border-white shadow" style={{ background: '#16a34a' }} /> PPS
+                </span>
+              )}
+              {lapisan.jalan && jalan.length > 0 && (
+                <span className="flex items-center gap-1">
+                  <span className="h-3 w-3 rounded-[3px] border-2 border-white bg-orange-600 shadow" /> Jalan ditutup
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Key figures: a row of 5 on phones, a column on the right on large screens.
+            Logged-in staff can click them to open the matching page. */}
+        <div className="order-1 grid grid-cols-5 gap-2 sm:gap-3 lg:order-3 lg:min-h-0 lg:grid-cols-1 lg:content-start lg:overflow-y-auto">
+          {gelembung.map((g) => (
+            <KadAngka key={g.label} {...g} boleh={bolehBuka} />
+          ))}
         </div>
       </div>
 

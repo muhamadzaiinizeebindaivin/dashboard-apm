@@ -31,20 +31,20 @@ const MERAH: Warna = { kad: 'border-red-200 bg-red-50', label: 'bg-red-600', tek
 const KUNING: Warna = { kad: 'border-amber-200 bg-amber-50', label: 'bg-amber-500', teks: 'text-amber-700', titik: 'bg-amber-500' }
 const HIJAU: Warna = { kad: 'border-emerald-200 bg-emerald-50', label: 'bg-emerald-600', teks: 'text-emerald-700', titik: 'bg-emerald-500' }
 
-function warnaUmur(umur: number): Warna {
+export function warnaUmur(umur: number): Warna {
   if (umur < HAD_MERAH) return MERAH
   if (umur < HAD_KUNING) return KUNING
   return HIJAU
 }
 
-function masaLalu(umur: number) {
+export function masaLalu(umur: number) {
   const minit = Math.max(0, Math.round(umur / 60_000))
   if (minit < 1) return 'baru sahaja'
   if (minit < 60) return `${minit} minit lalu`
   return `${Math.floor(minit / 60)} jam lalu`
 }
 
-const lokasi = (i: InsidenTerkini) => [i.tempat, i.daerah, i.negeri].filter(Boolean).join(', ')
+export const lokasi = (i: InsidenTerkini) => [i.tempat, i.daerah, i.negeri].filter(Boolean).join(', ')
 
 // Kept between visits of the Laman Utama, so the row shows at once (and a
 // known insiden never pops up again as "new")
