@@ -16,6 +16,8 @@ import {
 } from '../lib/kenderaanVisual'
 import type { Keadaan } from '../lib/kenderaanVisual'
 import { hurufBesar } from '../lib/normalisasi'
+import { FOTO_KENDERAAN_AKTIF } from '../lib/kenderaanVisual'
+import { IkonKenderaan } from './IkonKenderaan'
 
 export type KenderaanRow = {
   id: string
@@ -202,15 +204,19 @@ export function KenderaanDetailPanel({
             <div className="p-6">
               {/* Photo / default illustration */}
               <div className="relative">
-                <div className="relative flex h-96 w-full items-center justify-center overflow-hidden rounded-2xl bg-neutral-100">
-                  <img
-                    src={fotoTunjuk}
-                    alt={kenderaan.nama_kenderaan}
-                    className={`h-full w-full ${fotoPreview && !fotoDipadam ? 'object-contain' : 'object-cover'}`}
-                  />
-                </div>
+                {FOTO_KENDERAAN_AKTIF ? (
+                  <div className="relative flex h-96 w-full items-center justify-center overflow-hidden rounded-2xl bg-neutral-100">
+                    <img
+                      src={fotoTunjuk}
+                      alt={kenderaan.nama_kenderaan}
+                      className={`h-full w-full ${fotoPreview && !fotoDipadam ? 'object-contain' : 'object-cover'}`}
+                    />
+                  </div>
+                ) : (
+                  <IkonKenderaan jenis={kenderaan.jenis_kenderaan} className="h-48 rounded-2xl" saiz={72} />
+                )}
 
-                {editing && (
+                {FOTO_KENDERAAN_AKTIF && editing && (
                   <div className="absolute bottom-3 right-3 flex gap-2">
                     {adaFotoUntukDipadam && (
                       <button

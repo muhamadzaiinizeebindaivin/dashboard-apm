@@ -222,6 +222,17 @@
   color: #ffffff;
 }
 
+/* Dark mode: modal panels (white background + shadow-xl / shadow-2xl) get a light outline and a soft glow.
+   Their white border and shadow turn dark with the theme and the outline disappears.
+   The "Bencana Perlu Tindakan" popup has its own dark: classes and is not matched here. */
+.dark :is(.shadow-xl, .shadow-2xl):is(.bg-white, .bg-white\/40, .bg-white\/60, .bg-white\/85, .bg-white\/90, .bg-white\/95) {
+  border-color: rgb(203 213 225 / 0.35);
+  box-shadow:
+    0 0 0 1px rgb(203 213 225 / 0.16),
+    0 0 32px rgb(96 165 250 / 0.16),
+    0 24px 70px rgb(0 0 0 / 0.65);
+}
+
 /* Login inputs: dark autofill instead of the light override above */
 .dark .login-input:-webkit-autofill,
 .dark .login-input:-webkit-autofill:hover,

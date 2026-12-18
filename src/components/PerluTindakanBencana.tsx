@@ -249,7 +249,7 @@ export function PerluTindakanBencana() {
                 exit={{ opacity: 0, y: 12, scale: 0.98 }}
                 transition={{ duration: 0.15 }}
                 onClick={(e) => e.stopPropagation()}
-                className="flex max-h-[90dvh] w-full max-w-xl flex-col overflow-y-auto overscroll-contain rounded-3xl border border-white/60 bg-white/45 shadow-[0_20px_60px_rgba(11,42,92,0.25)] backdrop-blur-xl sm:max-h-full"
+                className="flex max-h-[90dvh] w-full max-w-xl flex-col overflow-y-auto overscroll-contain rounded-3xl border border-white/60 bg-white/45 shadow-[0_20px_60px_rgba(11,42,92,0.25)] backdrop-blur-xl sm:max-h-full dark:border-slate-300/40 dark:shadow-[0_0_0_1px_rgba(203,213,225,0.14),0_0_36px_rgba(96,165,250,0.22),0_24px_70px_rgba(0,0,0,0.7)]"
               >
                 {/* Header */}
                 <div className="flex items-start gap-3 px-5 pb-4 pt-5">
@@ -335,7 +335,7 @@ export function PerluTindakanBencana() {
                     return (
                       <div
                         key={b.nama_bencana}
-                        className="rounded-2xl border border-white/70 bg-white/55 p-4 shadow-[0_8px_30px_rgba(15,23,42,0.06)] backdrop-blur-md"
+                        className="rounded-2xl border border-white/70 bg-white/55 p-4 shadow-[0_8px_30px_rgba(15,23,42,0.06)] backdrop-blur-md dark:border-slate-400/30"
                       >
                         <div className="flex items-start gap-4">
                           <span

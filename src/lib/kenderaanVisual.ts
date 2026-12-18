@@ -102,3 +102,7 @@ for (const path in modelModules) {
   const match = path.match(/([^/]+)\.glb$/)
   if (match) JENIS_DEFAULT_MODEL[match[1]] = modelModules[path] as string
 }
+
+// Vehicle photos (cards, detail panel, upload) are off to spare storage: icons only.
+// Set to true when the app moves to its own server.
+export const FOTO_KENDERAAN_AKTIF: boolean = false

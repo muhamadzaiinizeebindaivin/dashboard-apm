@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { ChangeEvent, ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
@@ -15,9 +15,13 @@ import {
   PenLine,
   Sparkles,
   Megaphone,
+  ImagePlus,
+  X,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { ambilKod, padamKod } from '../lib/accessCode'
+import { mampatGambar } from '../lib/mampatGambar'
+import { HAD_GAMBAR, muatNaikGambarInsiden } from '../lib/gambarInsiden'
 import { LogoLaman } from '../components/LogoLaman'
 import {
   JENIS_LAPORAN,
@@ -386,7 +390,7 @@ function BannerSemak({ fail, bilAmaran, nota, onTukar }: BannerSemakProps) {
   )
 }
 
-type Berjaya = { jenis: string; nama: string; masa: Date }
+type Berjaya = { jenis: string; nama: string; masa: Date; gambarGagal?: boolean }
 
 type KejayaanHantarProps = { berjaya: Berjaya; onLagi: () => void; onKeluar: () => void }
 
@@ -438,6 +442,12 @@ function KejayaanHantar({ berjaya, onLagi, onKeluar }: KejayaanHantarProps) {
         </div>
       </dl>
 
+      {berjaya.gambarGagal && (
+        <p className="mt-4 max-w-sm rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+          Laporan telah diterima, tetapi gambar gagal dimuat naik. Anda boleh menghantar semula gambar kepada Sekretariat.
+        </p>
+      )}
+
       <div className="mt-6 flex w-full max-w-sm flex-col gap-2 sm:flex-row">
         <button
           type="button"
@@ -471,6 +481,9 @@ export function LaporanAwam({ dalaman = false }: { dalaman?: boolean } = {}) {
   const [ringkasan, setRingkasan] = useState<string>('')
   const [menghantar, setMenghantar] = useState(false)
   const [berjaya, setBerjaya] = useState<Berjaya | null>(null)
+  // Laporan Insiden photos: already compressed, shown as thumbnails before sending
+  const [gambar, setGambar] = useState<{ blob: Blob; url: string }[]>([])
+  const [memampat, setMemampat] = useState(false)
   const [ralat, setRalat] = useState('')
   const [lokasiBencana, setLokasiBencana] = useState<[number, number] | null>(null)
   const [petaBuka, setPetaBuka] = useState(false)
@@ -570,6 +583,7 @@ export function LaporanAwam({ dalaman = false }: { dalaman?: boolean } = {}) {
     setCara('')
     setAdaLaporanAwal(null)
     kosongkanFail()
+    kosongkanGambar()
     // Laporan Insiden: Tarikh & Masa Berlaku starts at "now" (still editable)
     if (v === 'insiden') setNilai({ tarikh_masa: keNilaiTempatan(new Date()) })
   }
@@ -746,6 +760,38 @@ export function LaporanAwam({ dalaman = false }: { dalaman?: boolean } = {}) {
   const ppsTanpaKawasan = kumpulanPps.flatMap((g) => g.rows.filter(perluKawasan))
   const bilTanpaKawasan = ppsTanpaKawasan.length
 
+  async function pilihGambar(e: ChangeEvent<HTMLInputElement>) {
+    const dipilih = Array.from(e.target.files ?? [])
+    e.target.value = ''
+    const ruang = HAD_GAMBAR - gambar.length
+    if (dipilih.length === 0 || ruang <= 0) return
+    setRalat('')
+    setMemampat(true)
+    const baharu: { blob: Blob; url: string }[] = []
+    for (const f of dipilih.slice(0, ruang)) {
+      try {
+        const blob = await mampatGambar(f)
+        baharu.push({ blob, url: URL.createObjectURL(blob) })
+      } catch {
+        setRalat('Satu gambar tidak dapat dibaca. Gunakan format JPG atau PNG.')
+      }
+    }
+    setGambar((g) => [...g, ...baharu])
+    setMemampat(false)
+  }
+
+  function buangGambar(i: number) {
+    setGambar((g) => {
+      URL.revokeObjectURL(g[i].url)
+      return g.filter((_, x) => x !== i)
+    })
+  }
+
+  function kosongkanGambar() {
+    gambar.forEach((g) => URL.revokeObjectURL(g.url))
+    setGambar([])
+  }
+
   // Laporan Insiden: its own table and RPC, assessed later by PKOP
   async function hantarInsiden() {
     const tiadaIsi = INSIDEN_FIELD.find((f) => f.required && !nilai[f.key]?.trim())
@@ -760,7 +806,7 @@ export function LaporanAwam({ dalaman = false }: { dalaman?: boolean } = {}) {
     }
 
     setMenghantar(true)
-    const { error } = await supabase.rpc('submit_laporan_insiden', {
+    const { data: idInsiden, error } = await supabase.rpc('submit_laporan_insiden', {
       p_code: ambilKod('laporan'),
       p_data: {
         tarikh_masa: masa.toISOString(),
@@ -788,7 +834,16 @@ export function LaporanAwam({ dalaman = false }: { dalaman?: boolean } = {}) {
       return
     }
 
-    setBerjaya({ jenis: 'insiden', nama: normalNamaBencana(nilai.ringkasan), masa: new Date() })
+    // Photos go up once the report exists (staff: their login; public: the access code)
+    let gambarGagal = false
+    if (gambar.length > 0 && typeof idInsiden === 'string') {
+      setMenghantar(true)
+      gambarGagal = !(await muatNaikGambarInsiden(idInsiden, ambilKod('laporan'), gambar.map((g) => g.blob)))
+      setMenghantar(false)
+    }
+    kosongkanGambar()
+
+    setBerjaya({ jenis: 'insiden', nama: normalNamaBencana(nilai.ringkasan), masa: new Date(), gambarGagal })
     pilihJenis('')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -1065,6 +1120,48 @@ export function LaporanAwam({ dalaman = false }: { dalaman?: boolean } = {}) {
                   <Bahagian tajuk="Insiden">{renderMedan(INSIDEN_RINGKASAN_FIELD)}</Bahagian>
                   <Bahagian tajuk="Lokasi">{INSIDEN_LOKASI_FIELDS.map(renderMedan)}</Bahagian>
                   <Bahagian tajuk="Sumber Laporan">{renderMedan(INSIDEN_SUMBER_FIELD)}</Bahagian>
+
+                  <div>
+                    <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                      Gambar{' '}
+                      <span className="font-normal normal-case text-neutral-400">(pilihan, maksimum {HAD_GAMBAR})</span>
+                    </h2>
+                    <div className="flex flex-wrap gap-3">
+                      {gambar.map((g, i) => (
+                        <div
+                          key={g.url}
+                          className="relative h-24 w-24 overflow-hidden rounded-xl border border-white/70 bg-neutral-100"
+                        >
+                          <img src={g.url} alt={`Gambar ${i + 1}`} className="h-full w-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => buangGambar(i)}
+                            aria-label="Buang gambar"
+                            className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white hover:bg-black/80"
+                          >
+                            <X size={12} />
+                          </button>
+                        </div>
+                      ))}
+                      {gambar.length < HAD_GAMBAR && (
+                        <label className="flex h-24 w-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-emerald-400 bg-white/50 text-[11px] font-medium text-emerald-800 hover:bg-white/80">
+                          {memampat ? <Loader2 size={18} className="animate-spin" /> : <ImagePlus size={18} />}
+                          {memampat ? 'Memproses…' : 'Tambah'}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            onChange={pilihGambar}
+                            disabled={memampat}
+                            className="hidden"
+                          />
+                        </label>
+                      )}
+                    </div>
+                    <p className="mt-2 text-xs text-neutral-400">
+                      Gambar dimampatkan secara automatik sebelum dihantar.
+                    </p>
+                  </div>
                 </>
               )}
 

@@ -7,7 +7,7 @@ import { PetaBencana } from './PetaBencana'
 import type { Lapisan, PpsPeta } from './PetaBencana'
 import { PanelInsidenTerkini } from './PanelInsidenTerkini'
 import { dataTerkiniTitik, ikonKategori, warnaSelamat } from '../lib/titikBencana'
-import { useLaporanTerkini, usePetaAwam, useTrendMangsa } from '../lib/petaAwam'
+import { useLaporanTerkini, usePetaAwam, usePpsDataAwam, useTrendMangsa } from '../lib/petaAwam'
 import type { PpsAwam, TitikTrend } from '../lib/petaAwam'
 import { kumpulanNegeri } from '../lib/kumpulanNegeri'
 
@@ -273,7 +273,8 @@ export function PapanUtama() {
   const { kategori, titik, pps, jalan, ringkasan, bencana, loading } = usePetaAwam()
   const { session, profile } = useAuth()
   // PPS dots only when switched on: hundreds of dots would bury the disaster points
-  const [lapisan, setLapisan] = useState<Lapisan>({ titik: true, pps: false, paras: false, jalan: true })
+  const [lapisan, setLapisan] = useState<Lapisan>({ titik: true, pps: false, paras: false, jalan: true, ppsData: false })
+  const { ppsData, loadingPpsData } = usePpsDataAwam(!!lapisan.ppsData)
 
   const petaKategori = Object.fromEntries(kategori.map((k) => [k.key, k]))
   const terkini = Object.fromEntries(
@@ -304,9 +305,10 @@ export function PapanUtama() {
   ]
 
   // Layer buttons on the map (same idea as the Bencana tab)
-  const chipLapisan: { kunci: keyof Lapisan; label: string; bil: number; warna: string }[] = [
+  const chipLapisan: { kunci: keyof Lapisan; label: string; bil: number | string; warna: string }[] = [
     { kunci: 'titik', label: 'Titik Bencana', bil: titik.length, warna: 'bg-red-500' },
-    { kunci: 'pps', label: 'PPS', bil: ppsPeta.length, warna: 'bg-emerald-600' },
+    { kunci: 'pps', label: 'PPS Dibuka', bil: ppsPeta.length, warna: 'bg-emerald-600' },
+    { kunci: 'ppsData', label: 'PPS Berdaftar', bil: loadingPpsData ? '…' : ppsData.length, warna: 'bg-sky-500' },
     ...(jalan.length > 0
       ? [{ kunci: 'jalan' as const, label: 'Jalan Ditutup', bil: jalan.length, warna: 'bg-orange-600' }]
       : []),
@@ -318,7 +320,7 @@ export function PapanUtama() {
   return (
     <div className="space-y-4">
       {/* Large screens: insiden (left) | map (centre) | figures (right). Phones: figures, map, insiden. */}
-      <div className="grid gap-4 lg:h-[max(480px,calc(100dvh-17rem))] lg:grid-cols-[16rem_minmax(0,1fr)_13.5rem] xl:grid-cols-[20rem_minmax(0,1fr)_15rem]">
+      <div className="grid gap-4 lg:h-[max(480px,calc(100dvh-17rem))] lg:grid-cols-[16rem_minmax(0,1fr)_14rem] xl:grid-cols-[20rem_minmax(0,1fr)_17rem]">
         <div className="order-3 min-h-0 lg:order-1">
           <PanelInsidenTerkini />
         </div>
@@ -383,7 +385,12 @@ export function PapanUtama() {
               })}
               {lapisan.pps && (
                 <span className="flex items-center gap-1">
-                  <span className="h-3 w-3 rounded-full border-2 border-white shadow" style={{ background: '#16a34a' }} /> PPS
+                  <span className="h-3 w-3 rounded-full border-2 border-white shadow" style={{ background: '#16a34a' }} /> PPS dibuka
+                </span>
+              )}
+              {lapisan.ppsData && (
+                <span className="flex items-center gap-1">
+                  <span className="h-3 w-3 rounded-full border-2 border-white shadow" style={{ background: '#0ea5e9' }} /> PPS berdaftar
                 </span>
               )}
               {lapisan.jalan && jalan.length > 0 && (

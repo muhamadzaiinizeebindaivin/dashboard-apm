@@ -35,6 +35,7 @@ import { EditInsidenModal } from '../components/EditInsidenModal'
 import { muatTurunPosterPng, muatTurunPosterPdf, posterPdfBase64 } from '../lib/posterInsiden'
 import { SENARAI_KUMPULAN_NEGERI, ahliKumpulan } from '../lib/kumpulanNegeri'
 import { normalNamaBencana } from '../lib/normalisasi'
+import { urlAwam } from '../lib/gambarInsiden'
 
 // PKOP only: incidents sent by PKOD (Laporan Insiden), assessed here —
 // declared a disaster or not, turned into a "Makluman Awal Insiden" poster (PNG / PDF),
@@ -269,6 +270,31 @@ export function LaporanInsiden() {
 
   const baris = hasil?.baris ?? []
   const jumlah = hasil?.jumlah ?? 0
+
+  // Photos of the incidents on this page (PKOP reads the table directly)
+  const [gambarInsiden, setGambarInsiden] = useState<Record<string, string[]>>({})
+  const idBaris = baris.map((b) => b.id).join(',')
+  const muatGambar = useCallback(async () => {
+    if (!idBaris) {
+      setGambarInsiden({})
+      return
+    }
+    const { data } = await supabase
+      .from('insiden_gambar')
+      .select('insiden_id, path')
+      .in('insiden_id', idBaris.split(','))
+      .order('created_at')
+    if (!data) return
+    const peta: Record<string, string[]> = {}
+    for (const g of data as { insiden_id: string; path: string }[]) {
+      ;(peta[g.insiden_id] = peta[g.insiden_id] ?? []).push(urlAwam(g.path))
+    }
+    setGambarInsiden(peta)
+  }, [idBaris])
+  useEffect(() => {
+    void muatGambar()
+  }, [muatGambar])
+  useRealtime('insiden-gambar-urus', ['insiden_gambar'], muatGambar)
   const kiraan: Kiraan = { baharu: 0, disahkan_bencana: 0, bukan_bencana: 0, menunggu: 0, ...hasil?.kiraan }
   const jumlahSemua = kiraan.baharu + kiraan.disahkan_bencana + kiraan.bukan_bencana
   const bilHalaman = Math.max(1, Math.ceil(jumlah / SAIZ_HALAMAN))
@@ -404,12 +430,16 @@ export function LaporanInsiden() {
     const sasaran = dipadam
     setMemadam(true)
     setRalatPadam('')
+    // Paths first: the rows go with the insiden, the files in Storage must be removed separately
+    const { data: gambarInsiden } = await supabase.from('insiden_gambar').select('path').eq('insiden_id', sasaran.id)
+    const laluan = (gambarInsiden ?? []).map((g) => g.path as string)
     const { error } = await supabase.rpc('padam_laporan_insiden', { p_id: sasaran.id })
     setMemadam(false)
     if (error && error.code !== 'P0002') {
       setRalatPadam('Gagal memadam. Sila cuba lagi.')
       return
     }
+    if (laluan.length > 0) void supabase.storage.from('insiden-gambar').remove(laluan)
     setDipadam(null)
     setToast({ type: 'success', message: 'Laporan insiden dipadam.' })
     // Same fade-out as the other lists, then reload
@@ -661,6 +691,24 @@ export function LaporanInsiden() {
                               {i.daerah} / {i.negeri}
                             </dd>
                           </div>
+                          {(gambarInsiden[i.id]?.length ?? 0) > 0 && (
+                            <div className="sm:col-span-2">
+                              <dt className="text-xs text-neutral-500">Gambar</dt>
+                              <dd className="mt-1 flex flex-wrap gap-2">
+                                {gambarInsiden[i.id].map((u) => (
+                                  <a
+                                    key={u}
+                                    href={u}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="block h-24 w-24 overflow-hidden rounded-xl border border-neutral-200"
+                                  >
+                                    <img src={u} alt="Gambar insiden" loading="lazy" className="h-full w-full object-cover" />
+                                  </a>
+                                ))}
+                              </dd>
+                            </div>
+                          )}
                           <div className="sm:col-span-2 space-y-0.5 text-xs text-neutral-500">
                             <p>Dihantar {masaPenuh(i.created_at)}</p>
                             {i.dikemaskini_pada && (

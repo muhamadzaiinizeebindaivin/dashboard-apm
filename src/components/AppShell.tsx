@@ -6,7 +6,6 @@ import { SidebarContent } from './Sidebar'
 import { StatusAkaun } from './StatusAkaun'
 import { useAuth } from '../hooks/useAuth'
 import { PemuatHalaman } from './Memuatkan'
-import { LogoLaman } from './LogoLaman'
 
 type AppShellProps = {
   children: ReactNode
@@ -87,7 +86,6 @@ export function AppShell({ children }: AppShellProps) {
             >
               <Menu size={20} />
             </button>
-            <LogoLaman className="h-11 w-11" />
           </header>
 
           <motion.main

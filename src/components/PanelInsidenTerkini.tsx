@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Megaphone, MapPin, Clock3, ChevronDown, Inbox } from 'lucide-react'
+import { Megaphone, MapPin, Clock3, ChevronDown, Inbox, Camera } from 'lucide-react'
+import { useGambarInsiden } from '../lib/gambarInsiden'
 import { useInsidenTerkini, warnaUmur, masaLalu, lokasi } from './JalurInsiden'
 
 // Laman Utama, left of the map: insiden of the last 12 hours (same data as the banner).
@@ -18,6 +19,7 @@ const masaPenuh = (iso: string) =>
 export function PanelInsidenTerkini() {
   const { senarai, kini } = useInsidenTerkini()
   const [terbuka, setTerbuka] = useState<string | null>(null)
+  const gambar = useGambarInsiden(senarai.map((i) => i.id))
 
   return (
     <div className="flex h-full max-h-[26rem] min-h-0 flex-col rounded-3xl border border-white/70 bg-white/70 shadow-[0_10px_40px_rgba(11,42,92,0.08)] backdrop-blur-md lg:max-h-none">
@@ -57,6 +59,7 @@ export function PanelInsidenTerkini() {
                       {i.daerah}, {i.negeri} · {masaLalu(kini - new Date(i.created_at).getTime())}
                     </p>
                   </div>
+                  {(gambar[i.id]?.length ?? 0) > 0 && <Camera size={13} className="mt-0.5 shrink-0 text-neutral-400" />}
                   <ChevronDown
                     size={15}
                     className={`mt-0.5 shrink-0 text-neutral-400 transition-transform ${buka ? 'rotate-180' : ''}`}
@@ -77,6 +80,21 @@ export function PanelInsidenTerkini() {
                         Diterima: {masaPenuh(i.created_at)}
                       </dd>
                     </div>
+                    {(gambar[i.id]?.length ?? 0) > 0 && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {gambar[i.id].map((u) => (
+                          <a
+                            key={u}
+                            href={u}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="block h-16 w-16 overflow-hidden rounded-lg border border-white/70"
+                          >
+                            <img src={u} alt="Gambar insiden" loading="lazy" className="h-full w-full object-cover" />
+                          </a>
+                        ))}
+                      </div>
+                    )}
                     <span
                       className={`inline-block rounded-full px-2 py-0.5 font-semibold ${
                         i.status === 'disahkan_bencana' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'

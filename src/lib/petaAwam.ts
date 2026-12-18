@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { useRealtime } from './realtime'
 import type { KategoriBencana, RingkasanBencanaNegeri, TitikBencana } from './titikBencana'
-import type { JalanPeta } from '../components/PetaBencana'
+import type { JalanPeta, PpsDataPeta } from '../components/PetaBencana'
 
 // Data of the Laman Utama dashboard (public page and logged-in home):
 // everything comes from read-only RPCs that also work before login.
@@ -113,5 +113,32 @@ export function useLaporanTerkini(had = 5) {
 
   useSegarkan(muat, 'papan-utama-laporan', JADUAL_LAPORAN)
   return senarai
+}
+
+// Registered PPS (Data PPS): loaded only when the layer is switched on, then kept for the session
+let simpananPpsData: PpsDataPeta[] | null = null
+
+export function usePpsDataAwam(aktif: boolean) {
+  const [ppsData, setPpsData] = useState<PpsDataPeta[]>(() => simpananPpsData ?? [])
+  const [loadingPpsData, setLoadingPpsData] = useState(false)
+
+  useEffect(() => {
+    if (!aktif || simpananPpsData) return
+    let batal = false
+    setLoadingPpsData(true)
+    supabase.rpc('pps_data_awam').then(({ data, error }) => {
+      if (batal) return
+      if (!error && data) {
+        simpananPpsData = data as PpsDataPeta[]
+        setPpsData(simpananPpsData)
+      }
+      setLoadingPpsData(false)
+    })
+    return () => {
+      batal = true
+    }
+  }, [aktif])
+
+  return { ppsData, loadingPpsData }
 }
 

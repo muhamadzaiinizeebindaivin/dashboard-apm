@@ -22,6 +22,7 @@ import { SENARAI_KUMPULAN_NEGERI, samaKumpulan } from '../lib/kumpulanNegeri'
 import { useNegeriTetap } from '../hooks/useNegeriTetap'
 import { ConfirmModal } from '../components/ConfirmModal'
 import { EditPpsModal } from '../components/EditPpsModal'
+import { DataPps } from '../components/DataPps'
 import { Memuat, Skeleton, SkeletonKad } from '../components/Memuatkan'
 import { Toast } from '../components/Toast'
 import type { ToastState } from '../components/Toast'
@@ -287,6 +288,7 @@ export function PengurusanPps() {
   const [ralatTindakan, setRalatTindakan] = useState('')
   const [toast, setToast] = useState<ToastState>(null)
   const [disunting, setDisunting] = useState<PpsPusat | null>(null)
+  const [tab, setTab] = useState<'senarai' | 'data'>('senarai')
   // "Tiada kemas kini" depends on the clock, not only on data changes
   const [kini, setKini] = useState(() => Date.now())
 
@@ -444,6 +446,29 @@ export function PengurusanPps() {
         </button>
       </div>
 
+      <div className="mt-6 inline-flex rounded-full border border-white/60 bg-white/40 p-1 text-sm font-medium shadow-lg backdrop-blur-md">
+        {(
+          [
+            ['senarai', 'Senarai PPS'],
+            ['data', 'Data PPS'],
+          ] as const
+        ).map(([k, l]) => (
+          <button
+            key={k}
+            onClick={() => setTab(k)}
+            className={`rounded-full px-4 py-1.5 transition-colors ${
+              tab === k ? 'bg-emerald-700 text-white' : 'text-neutral-600 hover:text-emerald-700'
+            }`}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'data' ? (
+        <DataPps />
+      ) : (
+      <>
       {/* Counters */}
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
@@ -579,6 +604,8 @@ export function PengurusanPps() {
             </div>
           ))}
         </>
+      )}
+      </>
       )}
 
       <ConfirmModal

@@ -14,14 +14,19 @@ import {
   XCircle,
   Plus,
   Search,
+  FileDown,
+  FileSpreadsheet,
 } from 'lucide-react'
 import { DashboardCard } from '../components/DashboardCard'
 import { TambahKenderaanModal } from '../components/TambahKenderaanModal'
 import { KenderaanDetailPanel } from '../components/KenderaanDetailPanel'
+import { IkonKenderaan } from '../components/IkonKenderaan'
+import { MuatNaikKenderaanModal } from '../components/MuatNaikKenderaanModal'
 import type { KenderaanRow } from '../components/KenderaanDetailPanel'
 import {
   JENIS_KENDERAAN,
   JENIS_LABEL,
+  FOTO_KENDERAAN_AKTIF,
   JENIS_DEFAULT_PHOTO,
   KEADAAN_LIST,
   KEADAAN_LABEL,
@@ -69,6 +74,8 @@ export function Logistik() {
   const [kenderaan, setKenderaan] = useState<KenderaanRow[]>([])
   const [loadingKenderaan, setLoadingKenderaan] = useState(true)
   const [modalKenderaanOpen, setModalKenderaanOpen] = useState(false)
+  const [modalMuatNaikOpen, setModalMuatNaikOpen] = useState(false)
+  const [menjanaPdf, setMenjanaPdf] = useState(false)
   const [selectedKenderaan, setSelectedKenderaan] = useState<KenderaanRow | null>(null)
   const [pendingDeleteKenderaan, setPendingDeleteKenderaan] = useState<KenderaanRow | null>(null)
   const [carian, setCarian] = useState('')
@@ -249,6 +256,17 @@ export function Logistik() {
     }
   }
 
+  async function cetakPdf() {
+    setMenjanaPdf(true)
+    try {
+      const { janaKenderaanPdf } = await import('../lib/janaKenderaanPdf')
+      await janaKenderaanPdf(kenderaan, negeriTetap)
+    } catch {
+      beriNotifikasi('error', 'Gagal menjana PDF. Sila cuba lagi.')
+    }
+    setMenjanaPdf(false)
+  }
+
   const kenderaanTertapis = kenderaan.filter((k) => {
     const cocokCarian =
       carian.trim() === '' ||
@@ -293,6 +311,24 @@ export function Logistik() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            disabled={menjanaPdf || kenderaan.length === 0}
+            onClick={cetakPdf}
+            title={negeriTetap ? 'PDF kenderaan negeri anda' : 'PDF semua kenderaan (semua negeri)'}
+            className="flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm font-semibold text-neutral-700 hover:border-emerald-600 hover:text-emerald-700 disabled:opacity-50"
+          >
+            <FileDown size={16} />
+            {menjanaPdf ? 'Menjana...' : negeriTetap ? 'PDF Negeri' : 'PDF Keseluruhan'}
+          </motion.button>
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            onClick={() => setModalMuatNaikOpen(true)}
+            className="flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm font-semibold text-neutral-700 hover:border-emerald-600 hover:text-emerald-700"
+          >
+            <FileSpreadsheet size={16} />
+            Muat Naik Excel
+          </motion.button>
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={() => setModalKenderaanOpen(true)}
@@ -555,13 +591,13 @@ export function Logistik() {
                     transition={{ duration: 0.2, ease: 'easeOut' }}
                     className="cursor-pointer overflow-hidden rounded-2xl border border-white/60 bg-white/40 text-left shadow-lg backdrop-blur-md transition-colors hover:border-emerald-500"
                   >
-                    <div className="h-48 w-full bg-neutral-100">
-                      <img
-                        src={gambar}
-                        alt={k.nama_kenderaan}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
+                    {FOTO_KENDERAAN_AKTIF ? (
+                      <div className="h-48 w-full bg-neutral-100">
+                        <img src={gambar} alt={k.nama_kenderaan} className="h-full w-full object-cover" />
+                      </div>
+                    ) : (
+                      <IkonKenderaan jenis={k.jenis_kenderaan} />
+                    )}
 
                     <div className="p-4">
                       <p className="truncate font-medium text-neutral-900">{k.nama_kenderaan}</p>
@@ -649,6 +685,18 @@ export function Logistik() {
           setModalKenderaanOpen(false)
           muatSemulaKenderaan()
           beriNotifikasi('success', 'Kenderaan berjaya ditambah.')
+        }}
+      />
+
+      <MuatNaikKenderaanModal
+        open={modalMuatNaikOpen}
+        negeriTetap={negeriTetap}
+        kenderaan={kenderaan}
+        onClose={() => setModalMuatNaikOpen(false)}
+        onSelesai={(baharu, kemaskini) => {
+          setModalMuatNaikOpen(false)
+          muatSemulaKenderaan()
+          beriNotifikasi('success', `${baharu} kenderaan baharu, ${kemaskini} dikemas kini.`)
         }}
       />
 

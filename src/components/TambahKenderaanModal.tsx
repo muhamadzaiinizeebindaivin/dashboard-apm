@@ -3,7 +3,7 @@ import type { ChangeEvent } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, Camera } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { JENIS_KENDERAAN, JENIS_DEFAULT_PHOTO, KEADAAN_LIST, KEADAAN_AKTIF } from '../lib/kenderaanVisual'
+import { JENIS_KENDERAAN, JENIS_DEFAULT_PHOTO, KEADAAN_LIST, KEADAAN_AKTIF, FOTO_KENDERAAN_AKTIF } from '../lib/kenderaanVisual'
 import type { Keadaan } from '../lib/kenderaanVisual'
 import { SENARAI_KUMPULAN_NEGERI } from '../lib/kumpulanNegeri'
 import { hurufBesar } from '../lib/normalisasi'
@@ -194,6 +194,7 @@ export function TambahKenderaanModal({
                 </datalist>
               </div>
 
+              {FOTO_KENDERAAN_AKTIF && (
               <div>
                 <label className="mb-2 block text-sm font-medium text-neutral-700">
                   Foto <span className="font-normal text-neutral-400">(Pilihan)</span>
@@ -228,6 +229,7 @@ export function TambahKenderaanModal({
                   Jika tiada foto, ilustrasi lalai mengikut jenis kenderaan akan digunakan.
                 </p>
               </div>
+              )}
 
               <div>
                 <label className="mb-1 block text-sm font-medium text-neutral-700">

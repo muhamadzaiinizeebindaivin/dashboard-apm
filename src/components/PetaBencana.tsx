@@ -49,7 +49,18 @@ export type JalanPeta = {
   mula: string | null
 }
 
-export type Lapisan = { titik: boolean; pps: boolean; paras: boolean; jalan: boolean }
+// ppsData: registered PPS (master list from Data PPS); optional, so the Bencana tab needs no change
+export type Lapisan = { titik: boolean; pps: boolean; paras: boolean; jalan: boolean; ppsData?: boolean }
+
+export type PpsDataPeta = {
+  id: string
+  nama: string
+  negeri: string
+  daerah: string | null
+  latitude: number
+  longitude: number
+  kapasiti: number | null
+}
 export type TindakanTitik = 'kemaskini' | 'lengkapkan' | 'padam'
 
 // Peninsular Malaysia + Sabah/Sarawak/Labuan. Fitting to bounds (rather than a
@@ -278,6 +289,7 @@ type PetaBencanaProps = {
   paras: ParasPeta[]
   jalan: JalanPeta[]
   lapisan: Lapisan
+  ppsData?: PpsDataPeta[] // shown when lapisan.ppsData is on
   negeriFokus: string
   // Editing (Bencana tab). Left out on the Laman Utama, where the map is display only.
   meletak?: boolean
@@ -294,6 +306,7 @@ export function PetaBencana({
   paras,
   jalan,
   lapisan,
+  ppsData = [],
   negeriFokus,
   meletak = false,
   onLetak,
@@ -304,13 +317,36 @@ export function PetaBencana({
     <MapContainer
       bounds={BATAS_MALAYSIA}
       boundsOptions={{ padding: [20, 20] }}
+      zoomSnap={0.1}
       scrollWheelZoom={zoomRoda}
+      preferCanvas
       className="h-full w-full"
     >
       <LapisanAsasPeta />
       <BetulkanSaiz />
       <Fokus negeri={negeriFokus} />
       {onLetak && <KlikLetak aktif={meletak} onLetak={onLetak} />}
+
+      {lapisan.ppsData &&
+        ppsData.map((p) => (
+          <CircleMarker
+            key={`pps-data-${p.id}`}
+            center={[p.latitude, p.longitude]}
+            radius={5}
+            pathOptions={{ color: '#ffffff', weight: 1.5, fillColor: '#0ea5e9', fillOpacity: 0.95 }}
+          >
+            <Popup>
+              <div className="space-y-0.5 text-sm">
+                <div className="font-semibold text-neutral-900">{p.nama}</div>
+                <div className="text-xs text-neutral-500">{[p.daerah, p.negeri].filter(Boolean).join(', ')}</div>
+                <div className="text-xs text-neutral-600">
+                  Kapasiti: {p.kapasiti != null ? p.kapasiti.toLocaleString('ms-MY') : '—'}
+                </div>
+                <div className="text-xs font-medium text-sky-700">PPS berdaftar</div>
+              </div>
+            </Popup>
+          </CircleMarker>
+        ))}
 
       {lapisan.pps &&
         pps.map((p) => (
