@@ -319,14 +319,21 @@ export function PapanUtama() {
 
   return (
     <div className="space-y-4">
-      {/* Large screens: insiden (left) | map (centre) | figures (right). Phones: figures, map, insiden. */}
-      <div className="grid gap-4 lg:h-[max(480px,calc(100dvh-17rem))] lg:grid-cols-[16rem_minmax(0,1fr)_14rem] xl:grid-cols-[20rem_minmax(0,1fr)_17rem]">
-        <div className="order-3 min-h-0 lg:order-1">
+      {/* Key figures: one row above the map. Logged-in staff can click them to open the matching page. */}
+      <div className="grid grid-cols-5 gap-2 sm:gap-3">
+        {gelembung.map((g) => (
+          <KadAngka key={g.label} {...g} boleh={bolehBuka} />
+        ))}
+      </div>
+
+      {/* Large screens: map | insiden (right). Phones: map, then insiden. */}
+      <div className="grid gap-4 lg:h-[max(480px,calc(100dvh-22rem))] lg:grid-cols-[minmax(0,1fr)_16rem] xl:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="order-2 min-h-0">
           <PanelInsidenTerkini />
         </div>
 
         {/* `isolate` keeps Leaflet's z-indexes inside this box, so the mobile menu and modals stay above the map */}
-        <div className="relative isolate order-2 h-[420px] min-h-0 overflow-hidden rounded-3xl border border-white/70 shadow-[0_20px_60px_rgba(11,42,92,0.15)] sm:h-[480px] lg:h-full">
+        <div className="relative isolate order-1 h-[420px] min-h-0 overflow-hidden rounded-3xl border border-white/70 shadow-[0_20px_60px_rgba(11,42,92,0.15)] sm:h-[480px] lg:h-full">
           <PetaBencana
             titik={titik}
             terkini={terkini}
@@ -402,13 +409,7 @@ export function PapanUtama() {
           </div>
         </div>
 
-        {/* Key figures: a row of 5 on phones, a column on the right on large screens.
-            Logged-in staff can click them to open the matching page. */}
-        <div className="order-1 grid grid-cols-5 gap-2 sm:gap-3 lg:order-3 lg:min-h-0 lg:grid-cols-1 lg:content-start lg:overflow-y-auto">
-          {gelembung.map((g) => (
-            <KadAngka key={g.label} {...g} boleh={bolehBuka} />
-          ))}
-        </div>
+
       </div>
 
       {/* Cards */}
