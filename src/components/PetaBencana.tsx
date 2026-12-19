@@ -316,7 +316,7 @@ export function PetaBencana({
   return (
     <MapContainer
       bounds={BATAS_MALAYSIA}
-      boundsOptions={{ padding: [20, 20] }}
+      boundsOptions={{ padding: [4, 4] }}
       zoomSnap={0.1}
       scrollWheelZoom={zoomRoda}
       preferCanvas

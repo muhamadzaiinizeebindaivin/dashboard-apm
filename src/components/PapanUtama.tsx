@@ -276,6 +276,8 @@ export function PapanUtama() {
   const [lapisan, setLapisan] = useState<Lapisan>({ titik: true, pps: false, paras: false, jalan: true, ppsData: false })
   const { ppsData, loadingPpsData } = usePpsDataAwam(!!lapisan.ppsData)
 
+
+
   const petaKategori = Object.fromEntries(kategori.map((k) => [k.key, k]))
   const terkini = Object.fromEntries(
     titik.flatMap((t) => {
@@ -327,13 +329,13 @@ export function PapanUtama() {
       </div>
 
       {/* Large screens: map | insiden (right). Phones: map, then insiden. */}
-      <div className="grid gap-4 lg:h-[max(480px,calc(100dvh-22rem))] lg:grid-cols-[minmax(0,1fr)_16rem] xl:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="grid h-[340px] grid-cols-[minmax(0,1fr)_9.5rem] gap-2 sm:h-[480px] sm:grid-cols-[minmax(0,1fr)_12rem] sm:gap-4 lg:h-[clamp(480px,calc(100dvh-22rem),680px)] lg:grid-cols-[minmax(0,1fr)_15rem] xl:grid-cols-[minmax(0,1fr)_16rem]">
         <div className="order-2 min-h-0">
           <PanelInsidenTerkini />
         </div>
 
         {/* `isolate` keeps Leaflet's z-indexes inside this box, so the mobile menu and modals stay above the map */}
-        <div className="relative isolate order-1 h-[420px] min-h-0 overflow-hidden rounded-3xl border border-white/70 shadow-[0_20px_60px_rgba(11,42,92,0.15)] sm:h-[480px] lg:h-full">
+        <div className="relative isolate order-1 h-full min-h-0 overflow-hidden rounded-3xl border border-white/70 shadow-[0_20px_60px_rgba(11,42,92,0.15)]">
           <PetaBencana
             titik={titik}
             terkini={terkini}
@@ -346,7 +348,7 @@ export function PapanUtama() {
             zoomRoda={false}
           />
 
-          <div className="pointer-events-none absolute left-4 top-4 z-[600] flex items-center gap-2 rounded-full bg-white/85 px-3 py-1.5 shadow-md backdrop-blur-md">
+          <div className="pointer-events-none absolute left-4 top-4 z-[600] hidden items-center gap-2 sm:flex rounded-full bg-white/85 px-3 py-1.5 shadow-md backdrop-blur-md">
             <span className="relative flex h-2.5 w-2.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-60" style={{ background: OREN }} />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full" style={{ background: OREN }} />
@@ -358,7 +360,7 @@ export function PapanUtama() {
           </div>
 
           {/* Layers: click to show / hide */}
-          <div className="absolute right-4 top-4 z-[600] flex max-w-[55%] flex-wrap justify-end gap-1.5">
+          <div className="absolute right-2 top-2 z-[600] flex max-w-[calc(100%-1rem)] flex-wrap justify-end gap-1 sm:right-4 sm:top-4 sm:max-w-[55%] sm:gap-1.5">
             {chipLapisan.map((c) => (
               <button
                 key={c.kunci}
@@ -377,7 +379,7 @@ export function PapanUtama() {
           </div>
 
           {/* Legend */}
-          <div className="pointer-events-none absolute bottom-4 left-4 z-[600] max-w-[60%] rounded-2xl bg-white/85 px-3 py-2.5 text-[11px] shadow-md backdrop-blur-md">
+          <div className="pointer-events-none absolute bottom-4 left-4 z-[600] hidden max-w-[60%] sm:block rounded-2xl bg-white/85 px-3 py-2.5 text-[11px] shadow-md backdrop-blur-md">
             <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-neutral-600">
               {kategoriAda.map((k) => {
                 const Ikon = ikonKategori(k.ikon)
