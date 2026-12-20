@@ -71,7 +71,7 @@ function LapisanAktif({ mod }: { mod: Mod }) {
   )
 }
 
-export function LapisanAsasPeta() {
+export function LapisanAsasPeta({ bawah = false }: { bawah?: boolean }) {
   const [mod, setMod] = useState<Mod>(bacaMod)
   const kotak = useRef<HTMLDivElement>(null)
   // Unique per map, so two maps on screen don't share the sliding pill
@@ -101,7 +101,7 @@ export function LapisanAsasPeta() {
         ref={kotak}
         role="radiogroup"
         aria-label="Jenis peta"
-        className="absolute right-3 top-3 z-[1000] flex items-center gap-0.5 rounded-full border border-white/70 bg-white/60 p-1 shadow-[0_10px_30px_rgba(11,42,92,0.18)] backdrop-blur-md"
+        className={`absolute right-3 ${bawah ? 'bottom-7' : 'top-3'} z-[1000] flex items-center gap-0.5 rounded-full border border-white/70 bg-white/60 p-1 shadow-[0_10px_30px_rgba(11,42,92,0.18)] backdrop-blur-md`}
       >
         {PILIHAN.map(({ mod: m, label, Ikon }) => {
           const aktif = m === mod

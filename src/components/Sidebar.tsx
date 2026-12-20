@@ -49,7 +49,9 @@ export function SidebarContent({ onNavigate, kecil = false }: SidebarContentProp
   const label = `whitespace-nowrap transition-opacity ${PERALIHAN} ${kecil ? 'opacity-0' : 'opacity-100 delay-100'}`
 
   return (
-    <div className="flex h-full flex-col overflow-hidden">
+    <div className="relative isolate flex h-full flex-col overflow-hidden">
+      {/* Slowly shifting gradient behind the menu (CSS only, see index.css) */}
+      <div aria-hidden className="sidebar-gradasi pointer-events-none absolute inset-0 -z-20" />
       <div className="px-5 pb-6 pt-6">
         <span className={`block text-sm font-semibold leading-tight text-neutral-900 ${label}`} aria-hidden={kecil}>
           APM
@@ -123,7 +125,7 @@ export function SidebarContent({ onNavigate, kecil = false }: SidebarContentProp
         </AnimatePresence>
       </nav>
 
-      <div className="border-t border-white/60 px-3 py-4">
+      <div className="px-3 py-4">
         {/* Role badge folds its height smoothly instead of popping in or out */}
         <div
           className={`grid transition-[grid-template-rows,opacity] ${PERALIHAN} ${

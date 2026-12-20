@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
-import { AlertTriangle, Users, Tent, Home, MapPin, Activity, FileText, Inbox, ChevronRight } from 'lucide-react'
+import { AlertTriangle, Users, Tent, Home, MapPin, Activity, FileText, Inbox, ChevronRight, Layers, ShieldAlert, X } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { PetaBencana } from './PetaBencana'
 import type { Lapisan, PpsPeta } from './PetaBencana'
@@ -41,27 +41,21 @@ const kad = 'rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_10px_4
 // `ke`: page opened by a click (staff only: those pages need a login)
 type GelembungProps = { ikon: LucideIcon; nilai: string; label: string; warna: string; ke: string }
 
-function KadAngka({ ikon: Ikon, nilai, label, warna, ke, boleh }: GelembungProps & { boleh: boolean }) {
+function KadAngka({ nilai, label, ke, boleh }: GelembungProps & { boleh: boolean }) {
   const isi = (
     <>
-      <span
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full sm:h-9 sm:w-9"
-        style={{ background: `${warna}1a` }}
-      >
-        <Ikon size={15} style={{ color: warna }} />
-      </span>
       <div className="min-w-0 sm:flex-1">
+        <p className="mb-1 flex h-6 items-center justify-center text-[9px] font-semibold uppercase leading-tight tracking-wide text-neutral-500 sm:block sm:h-auto sm:truncate sm:text-[10px]">
+          {label}
+        </p>
         <p className="text-base font-bold leading-none tabular-nums sm:text-xl" style={{ color: NAVY }}>
           {nilai}
-        </p>
-        <p className="mt-1 text-[9px] font-semibold uppercase leading-tight tracking-wide text-neutral-500 sm:truncate sm:text-[10px]">
-          {label}
         </p>
       </div>
       {boleh && <ChevronRight size={15} className="hidden shrink-0 text-neutral-300 sm:block" />}
     </>
   )
-  // Phones: icon, number and label stacked, so all 5 fit on one row
+  // Phones: number and label stacked, so all 5 fit on one row
   const gaya = `${kad} flex flex-col items-center gap-1.5 !px-1.5 !py-3 text-center sm:flex-row sm:gap-3 sm:!p-4 sm:text-left lg:!py-3`
   return boleh ? (
     <Link
@@ -275,7 +269,9 @@ export function PapanUtama() {
   // PPS dots only when switched on: hundreds of dots would bury the disaster points
   const [lapisan, setLapisan] = useState<Lapisan>({ titik: true, pps: false, paras: false, jalan: true, ppsData: false })
   const { ppsData, loadingPpsData } = usePpsDataAwam(!!lapisan.ppsData)
-
+  // Phones only: the layers card and the insiden sheet open over the map (both start closed)
+  const [bukaLapisan, setBukaLapisan] = useState(false)
+  const [bukaInsiden, setBukaInsiden] = useState(false)
 
 
   const petaKategori = Object.fromEntries(kategori.map((k) => [k.key, k]))
@@ -315,9 +311,43 @@ export function PapanUtama() {
       ? [{ kunci: 'jalan' as const, label: 'Jalan Ditutup', bil: jalan.length, warna: 'bg-orange-600' }]
       : []),
   ]
+  const togol = (k: keyof Lapisan) => setLapisan((l) => ({ ...l, [k]: !l[k] }))
 
   // Legend: only what is switched on, and only the categories present on the map
   const kategoriAda = lapisan.titik ? kategori.filter((k) => titik.some((t) => t.kategori === k.key)) : []
+  const adaLegenda = kategoriAda.length > 0 || lapisan.pps || lapisan.ppsData || (lapisan.jalan && jalan.length > 0)
+  const legenda = (
+    <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-neutral-600">
+      {kategoriAda.map((k) => {
+        const Ikon = ikonKategori(k.ikon)
+        return (
+          <span key={k.key} className="flex items-center gap-1">
+            <span className="flex h-4 w-4 items-center justify-center rounded-full" style={{ background: warnaSelamat(k.warna) }}>
+              <Ikon size={9} color="#fff" />
+            </span>
+            {k.label}
+          </span>
+        )
+      })}
+      {lapisan.pps && (
+        <span className="flex items-center gap-1">
+          <span className="h-3 w-3 rounded-full border-2 border-white shadow" style={{ background: '#16a34a' }} /> PPS dibuka
+        </span>
+      )}
+      {lapisan.ppsData && (
+        <span className="flex items-center gap-1">
+          <span className="h-3 w-3 rounded-full border-2 border-white shadow" style={{ background: '#0ea5e9' }} /> PPS berdaftar
+        </span>
+      )}
+      {lapisan.jalan && jalan.length > 0 && (
+        <span className="flex items-center gap-1">
+          <span className="h-3 w-3 rounded-[3px] border-2 border-white bg-orange-600 shadow" /> Jalan ditutup
+        </span>
+      )}
+    </div>
+  )
+
+  const panel = <PanelInsidenTerkini bencana={bencana} pps={pps} titik={titik} kategori={kategori} />
 
   return (
     <div className="space-y-4">
@@ -328,14 +358,11 @@ export function PapanUtama() {
         ))}
       </div>
 
-      {/* Large screens: map | insiden (right). Phones: map, then insiden. */}
-      <div className="grid h-[340px] grid-cols-[minmax(0,1fr)_9.5rem] gap-2 sm:h-[480px] sm:grid-cols-[minmax(0,1fr)_12rem] sm:gap-4 lg:h-[clamp(480px,calc(100dvh-22rem),680px)] lg:grid-cols-[minmax(0,1fr)_15rem] xl:grid-cols-[minmax(0,1fr)_16rem]">
-        <div className="order-2 min-h-0">
-          <PanelInsidenTerkini />
-        </div>
-
+      {/* Phones: the map takes the full width (panel and layers open over it).
+          Tablets and up: map | insiden panel on the right. */}
+      <div className="grid h-[42dvh] min-h-[300px] grid-cols-1 sm:h-[480px] sm:grid-cols-[minmax(0,1fr)_12rem] sm:gap-4 lg:h-[clamp(480px,calc(100dvh-22rem),680px)] lg:grid-cols-[minmax(0,1fr)_15rem] xl:grid-cols-[minmax(0,1fr)_16rem]">
         {/* `isolate` keeps Leaflet's z-indexes inside this box, so the mobile menu and modals stay above the map */}
-        <div className="relative isolate order-1 h-full min-h-0 overflow-hidden rounded-3xl border border-white/70 shadow-[0_20px_60px_rgba(11,42,92,0.15)]">
+        <div className="relative isolate h-full min-h-0 overflow-hidden rounded-3xl border border-white/70 shadow-[0_20px_60px_rgba(11,42,92,0.15)]">
           <PetaBencana
             titik={titik}
             terkini={terkini}
@@ -346,9 +373,11 @@ export function PapanUtama() {
             lapisan={lapisan}
             negeriFokus=""
             zoomRoda={false}
+
           />
 
-          <div className="pointer-events-none absolute left-4 top-4 z-[600] hidden items-center gap-2 sm:flex rounded-full bg-white/85 px-3 py-1.5 shadow-md backdrop-blur-md">
+          {/* Title: tablets and up */}
+          <div className="pointer-events-none absolute left-4 top-4 z-[600] hidden items-center gap-2 rounded-full bg-white/85 px-3 py-1.5 shadow-md backdrop-blur-md sm:flex">
             <span className="relative flex h-2.5 w-2.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-60" style={{ background: OREN }} />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full" style={{ background: OREN }} />
@@ -359,13 +388,13 @@ export function PapanUtama() {
             {loading && <Activity size={13} className="animate-pulse text-neutral-400" />}
           </div>
 
-          {/* Layers: click to show / hide */}
-          <div className="absolute right-2 top-2 z-[600] flex max-w-[calc(100%-1rem)] flex-wrap justify-end gap-1 sm:right-4 sm:top-4 sm:max-w-[55%] sm:gap-1.5">
+          {/* Layers, tablets and up: chips (click to show / hide) */}
+          <div className="absolute right-4 top-4 z-[600] hidden max-w-[55%] flex-wrap justify-end gap-1.5 sm:flex">
             {chipLapisan.map((c) => (
               <button
                 key={c.kunci}
                 type="button"
-                onClick={() => setLapisan((l) => ({ ...l, [c.kunci]: !l[c.kunci] }))}
+                onClick={() => togol(c.kunci)}
                 aria-pressed={lapisan[c.kunci]}
                 className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold shadow-md backdrop-blur-md transition-colors ${
                   lapisan[c.kunci] ? 'bg-white/95 text-neutral-800' : 'bg-white/60 text-neutral-400'
@@ -378,40 +407,97 @@ export function PapanUtama() {
             ))}
           </div>
 
-          {/* Legend */}
-          <div className="pointer-events-none absolute bottom-4 left-4 z-[600] hidden max-w-[60%] sm:block rounded-2xl bg-white/85 px-3 py-2.5 text-[11px] shadow-md backdrop-blur-md">
-            <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-neutral-600">
-              {kategoriAda.map((k) => {
-                const Ikon = ikonKategori(k.ikon)
+          {/* Legend: tablets and up */}
+          {adaLegenda && (
+            <div className="pointer-events-none absolute bottom-7 left-3 z-[600] hidden max-w-[60%] rounded-2xl bg-white/85 px-3 py-2.5 text-[11px] shadow-md backdrop-blur-md sm:block">
+              {legenda}
+            </div>
+          )}
+
+          {/* ---------------- Phones only ---------------- */}
+          {/* Tap outside an open card or sheet to close it */}
+          {(bukaLapisan || bukaInsiden) && (
+            <button
+              type="button"
+              aria-label="Tutup"
+              onClick={() => {
+                setBukaLapisan(false)
+                setBukaInsiden(false)
+              }}
+              className="absolute inset-0 z-[590] bg-black/10 sm:hidden"
+            />
+          )}
+
+          {/* Layers button + card (toggles and legend) */}
+          <button
+            type="button"
+            onClick={() => {
+              setBukaLapisan((v) => !v)
+              setBukaInsiden(false)
+            }}
+            aria-expanded={bukaLapisan}
+            className="absolute right-3 top-3 z-[620] flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-2 text-xs font-semibold text-neutral-800 shadow-md backdrop-blur-md sm:hidden"
+          >
+            <Layers size={15} />
+            Lapisan
+            {loading && <Activity size={12} className="animate-pulse text-neutral-400" />}
+          </button>
+          {bukaLapisan && (
+            <div className="absolute right-3 top-14 z-[620] w-64 max-w-[calc(100%-1.5rem)] rounded-2xl bg-white/95 p-2 shadow-xl backdrop-blur-md sm:hidden">
+              {chipLapisan.map((c) => {
+                const hidup = !!lapisan[c.kunci]
                 return (
-                  <span key={k.key} className="flex items-center gap-1">
-                    <span className="flex h-4 w-4 items-center justify-center rounded-full" style={{ background: warnaSelamat(k.warna) }}>
-                      <Ikon size={9} color="#fff" />
+                  <button
+                    key={c.kunci}
+                    type="button"
+                    onClick={() => togol(c.kunci)}
+                    aria-pressed={hidup}
+                    className="flex w-full items-center gap-2 rounded-xl px-2 py-2.5 text-left text-xs font-semibold active:bg-slate-100"
+                  >
+                    <span className={`h-3 w-3 shrink-0 rounded-full ${hidup ? c.warna : 'bg-neutral-300'}`} />
+                    <span className={`flex-1 ${hidup ? 'text-neutral-800' : 'text-neutral-400'}`}>{c.label}</span>
+                    <span className="tabular-nums text-neutral-500">{c.bil}</span>
+                    <span className={`h-4 w-7 shrink-0 rounded-full p-0.5 transition-colors ${hidup ? 'bg-emerald-500' : 'bg-neutral-300'}`}>
+                      <span className={`block h-3 w-3 rounded-full bg-[#ffffff] transition-transform ${hidup ? 'translate-x-3' : ''}`} />
                     </span>
-                    {k.label}
-                  </span>
+                  </button>
                 )
               })}
-              {lapisan.pps && (
-                <span className="flex items-center gap-1">
-                  <span className="h-3 w-3 rounded-full border-2 border-white shadow" style={{ background: '#16a34a' }} /> PPS dibuka
-                </span>
-              )}
-              {lapisan.ppsData && (
-                <span className="flex items-center gap-1">
-                  <span className="h-3 w-3 rounded-full border-2 border-white shadow" style={{ background: '#0ea5e9' }} /> PPS berdaftar
-                </span>
-              )}
-              {lapisan.jalan && jalan.length > 0 && (
-                <span className="flex items-center gap-1">
-                  <span className="h-3 w-3 rounded-[3px] border-2 border-white bg-orange-600 shadow" /> Jalan ditutup
-                </span>
-              )}
+              {adaLegenda && <div className="mt-1 border-t border-slate-100 px-2 pt-2 text-[11px]">{legenda}</div>}
             </div>
-          </div>
+          )}
+
+          {/* Insiden button + sheet */}
+          <button
+            type="button"
+            onClick={() => {
+              setBukaInsiden((v) => !v)
+              setBukaLapisan(false)
+            }}
+            aria-expanded={bukaInsiden}
+            className="absolute bottom-7 left-3 z-[620] flex h-9 items-center gap-1.5 rounded-full bg-white/95 px-3 text-xs font-semibold text-neutral-800 shadow-md backdrop-blur-md sm:hidden"
+          >
+            <ShieldAlert size={15} className="text-red-600" />
+            Insiden
+            <span className="rounded-full bg-red-600 px-1.5 text-[11px] tabular-nums text-white">{bencana.length}</span>
+          </button>
+          {bukaInsiden && (
+            <div className="absolute inset-x-2 bottom-2 z-[650] flex max-h-[75%] flex-col rounded-3xl bg-white shadow-xl sm:hidden">
+              <button
+                type="button"
+                onClick={() => setBukaInsiden(false)}
+                aria-label="Tutup"
+                className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-neutral-600"
+              >
+                <X size={16} />
+              </button>
+              {panel}
+            </div>
+          )}
         </div>
 
-
+        {/* Insiden panel beside the map: tablets and up */}
+        <div className="hidden min-h-0 sm:block">{panel}</div>
       </div>
 
       {/* Cards */}

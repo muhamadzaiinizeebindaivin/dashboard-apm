@@ -259,3 +259,36 @@
   background: #1b2333;
   color: #edf0f4;
 }
+/* Sidebar background: a soft gradient that slowly drifts (sky blue, green, indigo) */
+.sidebar-gradasi {
+  background: linear-gradient(
+    135deg,
+    rgb(186 230 253 / 0.55),
+    rgb(167 243 208 / 0.45),
+    rgb(199 210 254 / 0.5),
+    rgb(186 230 253 / 0.55)
+  );
+  background-size: 300% 300%;
+  animation: sidebar-gradasi 24s ease-in-out infinite;
+}
+.dark .sidebar-gradasi {
+  background: linear-gradient(
+    135deg,
+    rgb(3 105 161 / 0.3),
+    rgb(5 150 105 / 0.25),
+    rgb(79 70 229 / 0.28),
+    rgb(3 105 161 / 0.3)
+  );
+  background-size: 300% 300%;
+}
+
+@keyframes sidebar-gradasi {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-gradasi {
+    animation: none;
+  }
+}

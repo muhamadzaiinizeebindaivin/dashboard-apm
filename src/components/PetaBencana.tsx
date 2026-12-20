@@ -70,6 +70,20 @@ const BATAS_MALAYSIA: L.LatLngBoundsExpression = [
   [7.4, 119.3],
 ]
 
+// Quick zoom buttons of the Laman Utama: the whole country, or one half of it
+export type Kawasan = 'semua' | 'semenanjung' | 'borneo'
+const BATAS_KAWASAN: Record<Kawasan, L.LatLngBoundsExpression> = {
+  semua: BATAS_MALAYSIA,
+  semenanjung: [
+    [1.2, 99.6],
+    [6.8, 104.6],
+  ],
+  borneo: [
+    [0.85, 109.5],
+    [7.4, 119.3],
+  ],
+}
+
 // Closed-road marker: orange rounded square, distinct from the round PPS/PARAS dots
 const IKON_JALAN = L.divIcon({
   className: '',
@@ -148,6 +162,15 @@ function Fokus({ negeri }: { negeri: string }) {
   return null
 }
 
+function FokusKawasan({ kawasan }: { kawasan: Kawasan | null }) {
+  const map = useMap()
+  useEffect(() => {
+    // null = nothing chosen yet: keep the initial fit
+    if (kawasan) map.flyToBounds(BATAS_KAWASAN[kawasan], { padding: [4, 4], duration: 0.6 })
+  }, [kawasan, map])
+  return null
+}
+
 function KlikLetak({ aktif, onLetak }: { aktif: boolean; onLetak: (lat: number, lng: number) => void }) {
   const map = useMapEvents({
     click(e) {
@@ -160,13 +183,29 @@ function KlikLetak({ aktif, onLetak }: { aktif: boolean; onLetak: (lat: number, 
   return null
 }
 
-function BetulkanSaiz() {
+function BetulkanSaiz({ refit }: { refit: boolean }) {
   const map = useMap()
   useEffect(() => {
-    const observer = new ResizeObserver(() => map.invalidateSize())
-    observer.observe(map.getContainer())
-    return () => observer.disconnect()
-  }, [map])
+    const el = map.getContainer()
+    // Until the user moves the map, keep all of Malaysia fitted when the box changes size
+    // (it can be narrower while the page loads). Skipped when a state is focused.
+    let disentuh = false
+    const sentuh = () => {
+      disentuh = true
+    }
+    el.addEventListener('pointerdown', sentuh)
+    el.addEventListener('wheel', sentuh)
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize()
+      if (refit && !disentuh) map.fitBounds(BATAS_MALAYSIA, { padding: [4, 4], animate: false })
+    })
+    observer.observe(el)
+    return () => {
+      observer.disconnect()
+      el.removeEventListener('pointerdown', sentuh)
+      el.removeEventListener('wheel', sentuh)
+    }
+  }, [map, refit])
   return null
 }
 
@@ -296,6 +335,7 @@ type PetaBencanaProps = {
   onLetak?: (lat: number, lng: number) => void
   onTindakan?: (t: TitikBencana, jenis: TindakanTitik) => void
   zoomRoda?: boolean // mouse-wheel zoom; off on the Laman Utama so scrolling the page isn't captured
+  kawasan?: Kawasan | null // Laman Utama quick zoom (whole country / one half)
 }
 
 export function PetaBencana({
@@ -312,6 +352,7 @@ export function PetaBencana({
   onLetak,
   onTindakan,
   zoomRoda = true,
+  kawasan = null,
 }: PetaBencanaProps) {
   return (
     <MapContainer
@@ -322,9 +363,10 @@ export function PetaBencana({
       preferCanvas
       className="h-full w-full"
     >
-      <LapisanAsasPeta />
-      <BetulkanSaiz />
+      <LapisanAsasPeta bawah />
+      <BetulkanSaiz refit={!negeriFokus} />
       <Fokus negeri={negeriFokus} />
+      <FokusKawasan kawasan={kawasan} />
       {onLetak && <KlikLetak aktif={meletak} onLetak={onLetak} />}
 
       {lapisan.ppsData &&
