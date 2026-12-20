@@ -43,7 +43,7 @@ const SEHARI = 24 * 60 * 60 * 1000
 const SEMINIT = 60 * 1000
 
 const selectClass =
-  'h-9 rounded-lg border border-neutral-200 bg-white px-3 text-sm text-neutral-700 outline-none focus:border-emerald-600'
+  'h-9 max-w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm text-neutral-700 outline-none focus:border-emerald-600'
 
 const TEKS_TINDAKAN: Record<Tindakan, { tajuk: string; label: string; mesej: (n: string) => string; berjaya: string }> = {
   tutup: {
@@ -111,7 +111,7 @@ function KadPps({ pps, kini, onTindakan, onKemaskini, sorot = false }: KadPpsPro
       }`}
     >
       {/* Identity */}
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="flex min-w-0 items-center gap-3">
           <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${gaya.ikon}`}>
             <Tent size={18} />
@@ -124,7 +124,7 @@ function KadPps({ pps, kini, onTindakan, onKemaskini, sorot = false }: KadPpsPro
             </p>
           </div>
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-1">
+        <div className="flex shrink-0 flex-wrap items-center gap-1 sm:flex-col sm:items-end">
           <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${status.className}`}>{status.label}</span>
           {jamSenyap !== null && (
             <span
@@ -512,7 +512,7 @@ export function PengurusanPps() {
         </div>
         {/* PKON: no state choice, the database only returns their state */}
         {!negeriTetap && (
-          <select value={tapisNegeri} onChange={(e) => setTapisNegeri(e.target.value)} className={selectClass}>
+          <select value={tapisNegeri} onChange={(e) => setTapisNegeri(e.target.value)} className={`${selectClass} w-full sm:w-auto`}>
             <option value="">Semua Negeri</option>
             {SENARAI_KUMPULAN_NEGERI.map((n) => (
               <option key={n} value={n}>
@@ -521,7 +521,7 @@ export function PengurusanPps() {
             ))}
           </select>
         )}
-        <select value={tapisBencana} onChange={(e) => setTapisBencana(e.target.value)} className={selectClass}>
+        <select value={tapisBencana} onChange={(e) => setTapisBencana(e.target.value)} className={`${selectClass} w-full sm:w-auto`}>
           <option value="">Semua Bencana</option>
           {senaraiBencana.map((b) => (
             <option key={b} value={b}>
@@ -532,7 +532,7 @@ export function PengurusanPps() {
         <select
           value={tapisStatus}
           onChange={(e) => setTapisStatus(e.target.value as TapisStatus)}
-          className={selectClass}
+          className={`${selectClass} w-full sm:w-auto`}
         >
           <option value="aktif">Dibuka + Cadangan Tutup</option>
           <option value="dibuka">Dibuka sahaja</option>
@@ -557,7 +557,7 @@ export function PengurusanPps() {
       </div>
 
       {loading ? (
-        <Memuat label="Memuatkan senarai PPS" className="mt-6 grid gap-3 lg:grid-cols-2">
+        <Memuat label="Memuatkan senarai PPS" className="mt-6 grid grid-cols-1 gap-3 lg:grid-cols-2">
           {[0, 1, 2, 3].map((i) => (
             <SkeletonKad key={i} />
           ))}
@@ -576,7 +576,7 @@ export function PengurusanPps() {
                 <AlertTriangle size={14} />
                 Perlu Tindakan ({perluTindakan.length})
               </h2>
-              <div className="grid gap-3 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                 {perluTindakan.map((p) => (
                   <div key={p.id}>
                     <p className="mb-1 text-xs font-medium text-neutral-500">{p.nama_bencana}</p>
@@ -596,7 +596,7 @@ export function PengurusanPps() {
                 </span>
                 <span aria-hidden="true" className="h-px flex-1 bg-white/70" />
               </h2>
-              <div className="grid gap-3 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                 {arr.map((p) => (
                   <KadPps key={p.id} pps={p} kini={kini} onTindakan={bukaTindakan} onKemaskini={setDisunting} sorot={sorot === p.id} />
                 ))}

@@ -67,7 +67,7 @@ type TapisStatus = 'semua' | 'aktif' | 'tamat'
 const SEMINIT = 60 * 1000
 
 const selectClass =
-  'h-9 rounded-lg border border-neutral-200 bg-white px-3 text-sm text-neutral-700 outline-none focus:border-emerald-600'
+  'h-9 max-w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm text-neutral-700 outline-none focus:border-emerald-600'
 
 type KadBencanaProps = {
   b: RingkasanBencana
@@ -460,7 +460,7 @@ export function PengurusanBencana() {
         <select
           value={tapisStatus}
           onChange={(e) => setTapisStatus(e.target.value as TapisStatus)}
-          className={selectClass}
+          className={`${selectClass} w-full sm:w-auto`}
         >
           <option value="semua">Semua</option>
           <option value="aktif">Aktif</option>
@@ -469,7 +469,7 @@ export function PengurusanBencana() {
       </div>
 
       {loading ? (
-        <Memuat label="Memuatkan senarai bencana" className="mt-6 grid gap-3 lg:grid-cols-2">
+        <Memuat label="Memuatkan senarai bencana" className="mt-6 grid grid-cols-1 gap-3 lg:grid-cols-2">
           {[0, 1, 2, 3].map((i) => (
             <SkeletonKad key={i} />
           ))}
@@ -480,7 +480,7 @@ export function PengurusanBencana() {
           Tiada bencana dijumpai.
         </div>
       ) : (
-        <div className="mt-6 grid gap-3 lg:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-3 lg:grid-cols-2">
           {ditapis.map((b) => (
             <KadBencana
               key={b.nama}

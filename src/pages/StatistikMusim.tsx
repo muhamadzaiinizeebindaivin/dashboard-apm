@@ -341,7 +341,7 @@ export function StatistikMusim() {
           onKembali={() => setDilihatId(null)}
         />
       ) : memuat ? (
-        <Memuat label="Memuatkan senarai musim" className="mt-6 grid gap-3 lg:grid-cols-2">
+        <Memuat label="Memuatkan senarai musim" className="mt-6 grid grid-cols-1 gap-3 lg:grid-cols-2">
           {[0, 1, 2, 3].map((i) => (
             <SkeletonKad key={i} />
           ))}
@@ -357,7 +357,7 @@ export function StatistikMusim() {
           </p>
         </div>
       ) : (
-        <div className="mt-6 grid gap-3 lg:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-3 lg:grid-cols-2">
           {senarai.map((m) => {
             const status = statusMusim(m)
             return (
