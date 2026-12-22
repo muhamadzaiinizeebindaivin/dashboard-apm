@@ -154,7 +154,8 @@ export function HomeScreen() {
       <div className="pointer-events-none absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-cyan-200/40 blur-3xl" />
 
       <div className="relative">
-        <header className="flex items-center justify-end px-4 py-4 sm:px-8 sm:py-5">
+        <header className="flex items-center justify-between px-4 py-4 sm:px-8 sm:py-5">
+          <img src={apmLogo} alt="Logo APM" className="h-11 w-11 object-contain sm:h-14 sm:w-14" />
           <div className="flex items-center gap-2">
             <PemilihTema />
             {QUICK_LINKS.map(({ to, label, page, icon: Icon, withPetugas }) => (

@@ -10,6 +10,7 @@ import { ConfirmModal } from './ConfirmModal'
 import { Skeleton } from './Memuatkan'
 import { supabase } from '../lib/supabase'
 import { useRealtime } from '../lib/realtime'
+import { LogoLaman } from './LogoLaman'
 
 // Registrations waiting for approval (badge on the Admin tab, Super Admin only)
 function useBilPermohonan(aktif: boolean) {
@@ -52,8 +53,9 @@ export function SidebarContent({ onNavigate, kecil = false }: SidebarContentProp
     <div className="relative isolate flex h-full flex-col overflow-hidden">
       {/* Slowly shifting gradient behind the menu (CSS only, see index.css) */}
       <div aria-hidden className="sidebar-gradasi pointer-events-none absolute inset-0 -z-20" />
-      <div className="px-5 pb-6 pt-6">
-        <span className={`block text-sm font-semibold leading-tight text-neutral-900 ${label}`} aria-hidden={kecil}>
+      <div className="flex items-center gap-3 px-4 pb-6 pt-6">
+        <LogoLaman className="h-12 w-12" onNavigate={onNavigate} />
+        <span className={`text-sm font-semibold leading-tight text-neutral-900 ${label}`} aria-hidden={kecil}>
           APM
           <br />
           Bahagian Pengurusan
