@@ -21,7 +21,7 @@ export type InsidenTerkini = {
 
 // Colour by time since the insiden was received
 const JAM = 3_600_000
-const HAD_MERAH = 2 * JAM // under 2 h: red
+export const HAD_MERAH = 2 * JAM // under 2 h: red
 const HAD_KUNING = 8 * JAM // 2 to 8 h: yellow, then green
 const HAD_PAPAR = 12 * JAM // gone after 12 h
 const TEMPOH_NOTIS = 10_000 // the "Insiden baharu" notice stays 10 s
@@ -50,7 +50,7 @@ export const lokasi = (i: InsidenTerkini) => [i.tempat, i.daerah, i.negeri].filt
 // known insiden never pops up again as "new")
 let simpanan: InsidenTerkini[] | null = null
 
-export function useInsidenTerkini() {
+export function useInsidenTerkini(saluran = 'amaran-banner-insiden') {
   const [senarai, setSenarai] = useState<InsidenTerkini[]>(() => simpanan ?? [])
   const [baharu, setBaharu] = useState<InsidenTerkini | null>(null)
   const [kini, setKini] = useState(() => Date.now())
@@ -76,7 +76,7 @@ export function useInsidenTerkini() {
     muat()
   }, [muat])
   // Live for PKOP; the public page (Realtime blocked by RLS) checks every minute
-  useRealtime('amaran-banner-insiden', ['laporan_insiden'], muat, { tinjau: 60_000 })
+  useRealtime(saluran, ['laporan_insiden'], muat, { tinjau: 60_000 })
 
   // Colours and "x minit lalu" move with time alone
   useEffect(() => {

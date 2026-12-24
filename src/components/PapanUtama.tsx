@@ -6,6 +6,8 @@ import { useAuth } from '../hooks/useAuth'
 import { PetaBencana } from './PetaBencana'
 import type { Lapisan, PpsPeta } from './PetaBencana'
 import { PanelInsidenTerkini } from './PanelInsidenTerkini'
+import { PanelLaporanInsiden } from './PanelLaporanInsiden'
+import { useInsidenTerkini } from './JalurInsiden'
 import { dataTerkiniTitik, ikonKategori, warnaSelamat } from '../lib/titikBencana'
 import { useLaporanTerkini, usePetaAwam, usePpsDataAwam, useTrendMangsa } from '../lib/petaAwam'
 import type { PpsAwam, TitikTrend } from '../lib/petaAwam'
@@ -272,6 +274,8 @@ export function PapanUtama() {
   // Phones only: the layers card and the insiden sheet open over the map (both start closed)
   const [bukaLapisan, setBukaLapisan] = useState(false)
   const [bukaInsiden, setBukaInsiden] = useState(false)
+  // Laporan Insiden of the last 12 hours (own channel name, so it doesn't clash with the banner's)
+  const insiden = useInsidenTerkini('papan-utama-insiden')
 
 
   const petaKategori = Object.fromEntries(kategori.map((k) => [k.key, k]))
@@ -347,7 +351,13 @@ export function PapanUtama() {
     </div>
   )
 
-  const panel = <PanelInsidenTerkini bencana={bencana} pps={pps} titik={titik} kategori={kategori} />
+  // Right of the map: disasters, then Laporan Insiden. Each one collapses; open ones scroll.
+  const panel = (
+    <div className="flex h-full min-h-0 flex-col gap-3">
+      <PanelInsidenTerkini bencana={bencana} pps={pps} titik={titik} kategori={kategori} />
+      <PanelLaporanInsiden senarai={insiden.senarai} kini={insiden.kini} />
+    </div>
+  )
 
   return (
     <div className="space-y-4">
@@ -479,15 +489,15 @@ export function PapanUtama() {
           >
             <ShieldAlert size={15} className="text-red-600" />
             Insiden
-            <span className="rounded-full bg-red-600 px-1.5 text-[11px] tabular-nums text-white">{bencana.length}</span>
+            <span className="rounded-full bg-red-600 px-1.5 text-[11px] tabular-nums text-white">{bencana.length + insiden.senarai.length}</span>
           </button>
           {bukaInsiden && (
-            <div className="absolute inset-x-2 bottom-2 z-[650] flex max-h-[75%] flex-col rounded-3xl bg-white shadow-xl sm:hidden">
+            <div className="absolute inset-x-2 bottom-2 z-[650] flex max-h-[75%] flex-col rounded-3xl bg-white p-2 shadow-xl sm:hidden">
               <button
                 type="button"
                 onClick={() => setBukaInsiden(false)}
                 aria-label="Tutup"
-                className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-neutral-600"
+                className="absolute -top-10 right-1 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white text-neutral-600 shadow-md"
               >
                 <X size={16} />
               </button>

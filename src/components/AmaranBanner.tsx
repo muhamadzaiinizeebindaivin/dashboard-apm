@@ -6,7 +6,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { ConfirmModal } from './ConfirmModal'
 import { useRealtime } from '../lib/realtime'
-import { JalurInsiden, NotisInsidenBaharu, useInsidenTerkini } from './JalurInsiden'
+import { NotisInsidenBaharu, useInsidenTerkini } from './JalurInsiden'
 
 // Banner of the Laman Utama, like the APM Labuan dashboard:
 // - active disasters scroll across ("limpas"), on the public page and once logged in,
@@ -140,7 +140,7 @@ export function AmaranBanner({ awam = false }: { awam?: boolean }) {
     muatSemula()
   }
 
-  const ada = adaBencana || kecemasan.length > 0 || insiden.senarai.length > 0 || !!insiden.baharu
+  const ada = adaBencana || kecemasan.length > 0 || !!insiden.baharu
 
   // Longer text scrolls for longer, so the speed stays readable
   const panjang = bencana.reduce((n, b) => n + b.nama.length + 40, 0)
@@ -248,9 +248,6 @@ export function AmaranBanner({ awam = false }: { awam?: boolean }) {
                 </div>
               )}
 
-              {insiden.senarai.length > 0 && (
-                <JalurInsiden senarai={insiden.senarai} kini={insiden.kini} baruId={insiden.baharu?.id} />
-              )}
             </div>
           </motion.div>
         )}
