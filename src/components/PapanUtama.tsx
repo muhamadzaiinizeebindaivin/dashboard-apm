@@ -5,7 +5,6 @@ import { AlertTriangle, Users, Tent, Home, MapPin, Activity, FileText, Inbox, Ch
 import { useAuth } from '../hooks/useAuth'
 import { PetaBencana } from './PetaBencana'
 import type { Lapisan, PpsPeta } from './PetaBencana'
-import { PanelInsidenTerkini } from './PanelInsidenTerkini'
 import { PanelLaporanInsiden } from './PanelLaporanInsiden'
 import { useInsidenTerkini } from './JalurInsiden'
 import { dataTerkiniTitik, ikonKategori, warnaSelamat } from '../lib/titikBencana'
@@ -351,10 +350,9 @@ export function PapanUtama() {
     </div>
   )
 
-  // Right of the map: disasters, then Laporan Insiden. Each one collapses; open ones scroll.
+  // Right of the map: Laporan Insiden only (the active disasters stay in the banner on top)
   const panel = (
-    <div className="flex h-full min-h-0 flex-col gap-3">
-      <PanelInsidenTerkini bencana={bencana} pps={pps} titik={titik} kategori={kategori} />
+    <div className="flex h-full min-h-0 flex-col">
       <PanelLaporanInsiden senarai={insiden.senarai} kini={insiden.kini} />
     </div>
   )
@@ -489,7 +487,7 @@ export function PapanUtama() {
           >
             <ShieldAlert size={15} className="text-red-600" />
             Insiden
-            <span className="rounded-full bg-red-600 px-1.5 text-[11px] tabular-nums text-white">{bencana.length + insiden.senarai.length}</span>
+            <span className="rounded-full bg-red-600 px-1.5 text-[11px] tabular-nums text-white">{insiden.senarai.length}</span>
           </button>
           {bukaInsiden && (
             <div className="absolute inset-x-2 bottom-2 z-[650] flex max-h-[75%] flex-col rounded-3xl bg-white p-2 shadow-xl sm:hidden">
