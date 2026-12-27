@@ -66,6 +66,7 @@ function bersihNamaPps(s: string) {
 const LABEL_UMUM: Record<string, string> = {
   'nama bencana': 'nama_bencana',
   negeri: 'negeri',
+  'negeri daerah': 'negeri', // "Negeri/Daerah" in the newer template
   'tarikh masa': '_tarikh',
   'ringkasan laporan': 'kandungan',
   'hal hal lain': 'hal_lain',
@@ -147,6 +148,20 @@ export async function bacaLaporanSemasa(
         }
       }
       break
+    }
+  }
+  // The state is also typed above the tables of the other sheets (ShelterStatus!D1):
+  // use it when General_Info has none
+  if (!ada(info.negeri)) {
+    const helaianNegeri = cariHelaian('ShelterStatus')
+    if (helaianNegeri && wb.Sheets[helaianNegeri]) {
+      for (const r of barisHelaian(helaianNegeri).slice(0, 2)) {
+        const dijumpai = r.map(teks).find((c) => c && normalNegeri(c))
+        if (dijumpai) {
+          info.negeri = dijumpai
+          break
+        }
+      }
     }
   }
   if (!('nama_bencana' in info) && !('negeri' in info)) {
@@ -243,7 +258,8 @@ export async function bacaLaporanSemasa(
 
   const negeriAsal = teks(info.negeri)
   if (negeriAsal) {
-    const negeri = normalNegeri(negeriAsal)
+    // "Negeri/Daerah" may hold "PAHANG / KUANTAN": try the whole text, then the part before "/" or ","
+    const negeri = normalNegeri(negeriAsal) ?? normalNegeri(negeriAsal.split(/[/,]/)[0])
     nilai.negeri = negeri ?? ''
     if (!negeri) amaran.negeri = `Negeri "${negeriAsal}" tidak dikenali. Sila pilih daripada senarai.`
     // KL, Putrajaya and Labuan are read as "Wilayah Persekutuan": not a reading problem

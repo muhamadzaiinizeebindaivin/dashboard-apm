@@ -5,8 +5,7 @@ import { AlertTriangle, Users, Tent, Home, MapPin, Activity, FileText, Inbox, Ch
 import { useAuth } from '../hooks/useAuth'
 import { PetaBencana } from './PetaBencana'
 import type { Lapisan, PpsPeta } from './PetaBencana'
-import { PanelLaporanInsiden } from './PanelLaporanInsiden'
-import { useInsidenTerkini } from './JalurInsiden'
+import { PanelLaporanInsiden, useInsidenPanel } from './PanelLaporanInsiden'
 import { dataTerkiniTitik, ikonKategori, warnaSelamat } from '../lib/titikBencana'
 import { useLaporanTerkini, usePetaAwam, usePpsDataAwam, useTrendMangsa } from '../lib/petaAwam'
 import type { PpsAwam, TitikTrend } from '../lib/petaAwam'
@@ -273,8 +272,8 @@ export function PapanUtama() {
   // Phones only: the layers card and the insiden sheet open over the map (both start closed)
   const [bukaLapisan, setBukaLapisan] = useState(false)
   const [bukaInsiden, setBukaInsiden] = useState(false)
-  // Laporan Insiden of the last 12 hours (own channel name, so it doesn't clash with the banner's)
-  const insiden = useInsidenTerkini('papan-utama-insiden')
+  // The latest Laporan Insiden (max 10, whatever their age), kept for reference
+  const insiden = useInsidenPanel()
 
 
   const petaKategori = Object.fromEntries(kategori.map((k) => [k.key, k]))
@@ -432,7 +431,7 @@ export function PapanUtama() {
                 setBukaLapisan(false)
                 setBukaInsiden(false)
               }}
-              className="absolute inset-0 z-[590] bg-black/10 sm:hidden"
+              className="absolute inset-0 z-[1050] bg-black/10 sm:hidden"
             />
           )}
 
@@ -451,7 +450,7 @@ export function PapanUtama() {
             {loading && <Activity size={12} className="animate-pulse text-neutral-400" />}
           </button>
           {bukaLapisan && (
-            <div className="absolute right-3 top-14 z-[620] w-64 max-w-[calc(100%-1.5rem)] rounded-2xl bg-white/95 p-2 shadow-xl backdrop-blur-md sm:hidden">
+            <div className="absolute right-3 top-14 z-[1100] w-64 max-w-[calc(100%-1.5rem)] rounded-2xl bg-white/95 p-2 shadow-xl backdrop-blur-md sm:hidden">
               {chipLapisan.map((c) => {
                 const hidup = !!lapisan[c.kunci]
                 return (
@@ -490,7 +489,7 @@ export function PapanUtama() {
             <span className="rounded-full bg-red-600 px-1.5 text-[11px] tabular-nums text-white">{insiden.senarai.length}</span>
           </button>
           {bukaInsiden && (
-            <div className="absolute inset-x-2 bottom-2 z-[650] flex max-h-[75%] flex-col rounded-3xl bg-white p-2 shadow-xl sm:hidden">
+            <div className="absolute inset-x-2 bottom-2 z-[1100] flex max-h-[75%] flex-col rounded-3xl bg-white p-2 shadow-xl sm:hidden">
               <button
                 type="button"
                 onClick={() => setBukaInsiden(false)}
