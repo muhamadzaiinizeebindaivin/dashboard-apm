@@ -93,12 +93,14 @@ export async function bacaLaporanSemasa(
   try {
     // Only the sheets we use (the reference sheets are large), and at most
     // 3000 rows each (some templates declare 65536 empty rows)
-    wb = XLSX.read(await fail.arrayBuffer(), {
-      type: 'array',
-      // Dates stay as Excel serial numbers: converted below without any time-zone shift
-      sheets: ['General_Info', 'ShelterStatus', ...Object.values(NAMA_HELAIAN_LAMPIRAN)],
-      sheetRows: 3000,
-    })
+    const data = await fail.arrayBuffer()
+    // Sheet names can carry stray spaces ("ShelterStatus "): match them by key, then load only those
+    const perlu = ['General_Info', 'ShelterStatus', ...Object.values(NAMA_HELAIAN_LAMPIRAN)].map(kunci)
+    const namaHelaian = XLSX.read(data, { type: 'array', bookSheets: true }).SheetNames.filter((n) =>
+      perlu.includes(kunci(n)),
+    )
+    // Dates stay as Excel serial numbers: converted below without any time-zone shift
+    wb = XLSX.read(data, { type: 'array', sheets: namaHelaian, sheetRows: 3000 })
   } catch {
     return { ralat: 'Fail tidak dapat dibaca. Pastikan fail tidak rosak atau dilindungi kata laluan.' }
   }
@@ -144,6 +146,8 @@ export async function bacaLaporanSemasa(
       for (let j = i + 1; j < r.length; j++) {
         if (ada(r[j])) {
           info[medan] = r[j]
+          // "Negeri | PAHANG | MARAN": a second value on the Negeri row is the district
+          if (medan === 'negeri') info._daerah = r.slice(j + 1).find(ada)
           break
         }
       }
@@ -221,7 +225,7 @@ export async function bacaLaporanSemasa(
         // Skip empty rows and the "JUMLAH" subtotal rows
         if (!nama || kunci(teks(r[0])).startsWith('jumlah') || kunci(nama).startsWith('jumlah')) continue
 
-        const daerah = rapiDaerah(teks(sel(r, cDaerah))) || daerahTerakhir
+        const daerah = rapiDaerah(teks(sel(r, cDaerah))) || daerahTerakhir || rapiDaerah(teks(info._daerah))
         daerahTerakhir = daerah
         const buka = tarikhSel(sel(r, cBuka))
         const tutupMentah = sel(r, cTutup)
